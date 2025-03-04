@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import Layout from '@/components/Layout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,19 +13,16 @@ const Statistics = () => {
   const [activeMachines, setActiveMachines] = useState(0);
   
   useEffect(() => {
-    // Simuler le calcul des utilisateurs et machines actifs
     setActiveUsers(Math.floor(mockUsers.length * 0.8));
     setActiveMachines(Math.floor(mockMachines.length * 0.7));
   }, []);
 
-  // Données pour les statistiques d'utilisateurs par rôle
   const userRoleData = [
     { name: "Administrateurs", value: mockUsers.filter(user => user.role === 'admin').length, color: "#3b82f6" },
     { name: "Superviseurs", value: mockUsers.filter(user => user.role === 'supervisor').length, color: "#f59e0b" },
     { name: "Utilisateurs", value: mockUsers.filter(user => user.role === 'user').length, color: "#10b981" }
   ];
 
-  // Données pour les statistiques de machines par type
   const machineTypeData = mockMachines.reduce((acc, machine) => {
     const existingType = acc.find(item => item.name === machine.type);
     if (existingType) {
@@ -37,7 +33,6 @@ const Statistics = () => {
     return acc;
   }, [] as { name: string; value: number }[]);
 
-  // Données pour les statistiques d'activité simulées
   const activityData = [
     { name: "Lun", utilisateurs: 4, machines: 10 },
     { name: "Mar", utilisateurs: 3, machines: 8 },
@@ -48,10 +43,8 @@ const Statistics = () => {
     { name: "Dim", utilisateurs: 1, machines: 5 }
   ];
 
-  // Couleurs pour les graphiques
   const COLORS = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#ec4899'];
 
-  // Simuler des données de performance
   const performanceData = Array.from({ length: 12 }, (_, i) => ({
     mois: `${i + 1}`,
     perfUtilisateurs: 80 + Math.random() * 20,
@@ -63,7 +56,6 @@ const Statistics = () => {
       <div className="space-y-6 animate-fade-in-down">
         <h1 className="text-2xl font-semibold">Tableau de Bord des Statistiques</h1>
         
-        {/* Cartes de statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardContent className="pt-6">
@@ -142,7 +134,6 @@ const Statistics = () => {
           </Card>
         </div>
         
-        {/* Onglets pour les différentes statistiques */}
         <Tabs defaultValue="utilisateurs" className="glass-card p-5">
           <TabsList className="mb-6">
             <TabsTrigger value="utilisateurs">Utilisateurs</TabsTrigger>
@@ -273,7 +264,14 @@ const Statistics = () => {
                       <CartesianGrid strokeDasharray="3 3" />
                       <XAxis dataKey="mois" />
                       <YAxis domain={[0, 100]} />
-                      <Tooltip formatter={(value) => [`${value.toFixed(2)}%`, 'Performance']} />
+                      <Tooltip 
+                        formatter={(value) => {
+                          return [
+                            typeof value === 'number' ? `${value.toFixed(2)}%` : `${value}`,
+                            'Performance'
+                          ];
+                        }} 
+                      />
                       <Legend />
                       <Line 
                         type="monotone" 
