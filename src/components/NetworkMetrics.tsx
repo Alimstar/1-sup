@@ -42,7 +42,7 @@ const NetworkMetrics = () => {
   };
   
   return (
-    <div className="glass-card p-5 animate-fade-in-up">
+    <div className="glass-card p-5">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-medium">Métriques Réseau</h2>
         <button 
