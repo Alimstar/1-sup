@@ -13,6 +13,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import {
@@ -22,7 +23,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { toast } from "sonner"
 
+// Schéma de validation amélioré
 const formSchema = z.object({
   fullName: z.string().min(3, {
     message: "Le nom doit contenir au moins 3 caractères",
@@ -32,15 +37,23 @@ const formSchema = z.object({
   }),
   password: z.string().min(6, {
     message: "Le mot de passe doit contenir au moins 6 caractères",
+  }).refine((val) => /[A-Z]/.test(val), {
+    message: "Le mot de passe doit contenir au moins une lettre majuscule",
+  }).refine((val) => /\d/.test(val), {
+    message: "Le mot de passe doit contenir au moins un chiffre",
   }),
   role: z.enum(["user", "admin", "supervisor"], {
     required_error: "Veuillez sélectionner un rôle",
   }),
+  department: z.string().optional(),
+  isActive: z.boolean().default(true),
+  sendWelcomeEmail: z.boolean().default(true),
 })
 
 const AddUserForm = () => {
-  const { toast } = useToast();
+  const { toast: uiToast } = useToast();
   const [users, setUsers] = useState<User[]>(mockUsers);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,52 +62,71 @@ const AddUserForm = () => {
       email: "",
       password: "",
       role: "user",
+      department: "",
+      isActive: true,
+      sendWelcomeEmail: true,
     },
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Vérifier si l'email existe déjà
-    if (users.some(user => user.email === values.email)) {
-      toast({
-        title: "Erreur",
-        description: "Un utilisateur avec cet email existe déjà",
-        variant: "destructive"
+    setIsSubmitting(true);
+    
+    // Simuler un délai de traitement
+    setTimeout(() => {
+      // Vérifier si l'email existe déjà
+      if (users.some(user => user.email === values.email)) {
+        uiToast({
+          title: "Erreur",
+          description: "Un utilisateur avec cet email existe déjà",
+          variant: "destructive"
+        });
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Créer un nouvel utilisateur avec les champs supplémentaires
+      const newUser: User = {
+        id: `user${Date.now()}`,
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password, // Dans une vraie application, il faudrait hasher le mot de passe
+        role: values.role,
+        department: values.department || "Non spécifié",
+        isActive: values.isActive,
+        createdAt: new Date(),
+      };
+
+      // Ajouter l'utilisateur à la liste
+      setUsers(prevUsers => [...prevUsers, newUser]);
+      mockUsers.push(newUser);
+
+      // Notification toast réussie
+      toast.success("Utilisateur ajouté", {
+        description: `${values.fullName} a été ajouté avec succès.`,
       });
-      return;
-    }
+      
+      if (values.sendWelcomeEmail) {
+        toast.info("Email de bienvenue envoyé", {
+          description: `Un email de bienvenue a été envoyé à ${values.email}`,
+        });
+      }
 
-    // Créer un nouvel utilisateur
-    const newUser: User = {
-      id: `user${Date.now()}`,
-      fullName: values.fullName,
-      email: values.email,
-      password: values.password, // Dans une vraie application, il faudrait hasher le mot de passe
-      role: values.role,
-    };
-
-    // Ajouter l'utilisateur à la liste
-    setUsers(prevUsers => [...prevUsers, newUser]);
-    mockUsers.push(newUser);
-
-    toast({
-      title: "Utilisateur ajouté",
-      description: "Le nouvel utilisateur a été créé avec succès"
-    });
-
-    form.reset();
+      form.reset();
+      setIsSubmitting(false);
+    }, 800);
   }
 
   return (
-    <div className="rounded-md border">
-      <div className="bg-muted/50 p-4 border-b">
-        <h3 className="text-lg font-medium">Ajouter un utilisateur</h3>
-        <p className="text-sm text-muted-foreground">Créer un nouvel accès utilisateur</p>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Ajouter un utilisateur</CardTitle>
+        <CardDescription>Créer un nouvel accès utilisateur au système</CardDescription>
+      </CardHeader>
       
-      <div className="p-4">
+      <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="fullName"
@@ -104,6 +136,9 @@ const AddUserForm = () => {
                     <FormControl>
                       <Input placeholder="Jean Dupont" {...field} />
                     </FormControl>
+                    <FormDescription>
+                      Entrez le nom complet de l'utilisateur
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -118,13 +153,16 @@ const AddUserForm = () => {
                     <FormControl>
                       <Input placeholder="jean.dupont@example.com" {...field} />
                     </FormControl>
+                    <FormDescription>
+                      L'email servira d'identifiant de connexion
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
                 name="password"
@@ -134,6 +172,9 @@ const AddUserForm = () => {
                     <FormControl>
                       <Input type="password" placeholder="******" {...field} />
                     </FormControl>
+                    <FormDescription>
+                      Minimum 6 caractères, avec au moins 1 majuscule et 1 chiffre
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -157,17 +198,98 @@ const AddUserForm = () => {
                         <SelectItem value="supervisor">Superviseur</SelectItem>
                       </SelectContent>
                     </Select>
+                    <FormDescription>
+                      Le rôle détermine les permissions de l'utilisateur
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
             
-            <Button type="submit">Ajouter l'utilisateur</Button>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="department"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Département</FormLabel>
+                    <FormControl>
+                      <Input placeholder="IT, RH, Marketing..." {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Optionnel - Le département de l'utilisateur
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="isActive"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>Compte actif</FormLabel>
+                        <FormDescription>
+                          L'utilisateur pourra se connecter immédiatement
+                        </FormDescription>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="sendWelcomeEmail"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>Envoyer email de bienvenue</FormLabel>
+                        <FormDescription>
+                          Un email avec les informations de connexion sera envoyé
+                        </FormDescription>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+            
+            <CardFooter className="flex justify-between px-0">
+              <Button type="button" variant="outline" onClick={() => form.reset()}>
+                Réinitialiser
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Traitement...
+                  </>
+                ) : "Ajouter l'utilisateur"}
+              </Button>
+            </CardFooter>
           </form>
         </Form>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   )
 }
 
