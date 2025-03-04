@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,11 +23,43 @@ import { Trash2, ServerCog, Edit, Plus, Check, X } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Machine, mockMachines } from '@/utils/mockMachines';
 
+const STORAGE_KEY = 'savedMachines';
+
 const MachineManager = () => {
-  const [machines, setMachines] = useState<Machine[]>(mockMachines);
+  const [machines, setMachines] = useState<Machine[]>([]);
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const { toast } = useToast();
+  
+  // Charger les machines depuis localStorage ou utiliser les mockMachines au démarrage
+  useEffect(() => {
+    const savedMachines = localStorage.getItem(STORAGE_KEY);
+    if (savedMachines) {
+      try {
+        // Convertir les dates stockées en tant que chaînes en objets Date
+        const parsedMachines = JSON.parse(savedMachines).map((machine: any) => ({
+          ...machine,
+          addedDate: new Date(machine.addedDate)
+        }));
+        setMachines(parsedMachines);
+      } catch (error) {
+        console.error('Erreur lors du chargement des machines:', error);
+        setMachines(mockMachines);
+      }
+    } else {
+      // Si aucune donnée n'est trouvée dans localStorage, utiliser les mockMachines
+      setMachines(mockMachines);
+      // Initialiser le localStorage avec les mockMachines
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mockMachines));
+    }
+  }, []);
+  
+  // Mettre à jour localStorage chaque fois que machines change
+  useEffect(() => {
+    if (machines.length > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(machines));
+    }
+  }, [machines]);
   
   // Formulaire pour ajouter/éditer une machine
   const emptyMachine: Machine = {
@@ -54,7 +86,10 @@ const MachineManager = () => {
   };
   
   const handleDeleteMachine = (id: string) => {
-    setMachines(prev => prev.filter(machine => machine.id !== id));
+    const updatedMachines = machines.filter(machine => machine.id !== id);
+    setMachines(updatedMachines);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedMachines));
+    
     toast({
       title: "Machine supprimée",
       description: "La machine a été supprimée avec succès",
@@ -72,7 +107,11 @@ const MachineManager = () => {
   };
   
   const handleSelectChange = (name: string, value: string) => {
-    setFormData(prev => ({...prev, [name]: value}));
+    if (name === 'supervised') {
+      setFormData(prev => ({...prev, [name]: value === "true"}));
+    } else {
+      setFormData(prev => ({...prev, [name]: value}));
+    }
   };
   
   const validateIPAddress = (ip: string) => {
@@ -119,6 +158,8 @@ const MachineManager = () => {
       return;
     }
     
+    let updatedMachines;
+    
     if (isAdding) {
       // Ajouter une nouvelle machine
       const newMachine: Machine = {
@@ -128,20 +169,29 @@ const MachineManager = () => {
         addedBy: 'admin1', // Nous utiliserions l'ID de l'utilisateur connecté dans une vraie application
       };
       
-      setMachines(prev => [...prev, newMachine]);
+      updatedMachines = [...machines, newMachine];
+      setMachines(updatedMachines);
+      
       toast({
         title: "Machine ajoutée",
         description: "La nouvelle machine a été ajoutée avec succès",
       });
     } else if (editingId) {
       // Modifier une machine existante
-      setMachines(prev => 
-        prev.map(machine => machine.id === editingId ? {...formData} : machine)
+      updatedMachines = machines.map(machine => 
+        machine.id === editingId ? {...formData} : machine
       );
+      setMachines(updatedMachines);
+      
       toast({
         title: "Machine mise à jour",
         description: "Les informations de la machine ont été mises à jour",
       });
+    }
+    
+    // Mise à jour du localStorage
+    if (updatedMachines) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedMachines));
     }
     
     // Réinitialisation du formulaire
