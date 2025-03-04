@@ -1,6 +1,8 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { Link } from 'react-router-dom';
+import { Gauge, Users, Server, Bell } from 'lucide-react';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -28,17 +30,40 @@ const Layout: React.FC<LayoutProps> = ({ children, className }) => {
               <p className="text-sm text-gray-500">Supervision Réseau</p>
             </div>
           </div>
+          
+          <nav className="hidden md:flex items-center gap-4">
+            <Link 
+              to="/" 
+              className="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-gray-100 transition-colors"
+            >
+              <Gauge className="w-4 h-4" />
+              <span>Tableau de bord</span>
+            </Link>
+            <Link 
+              to="/gestion" 
+              className="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-gray-100 transition-colors"
+            >
+              <Users className="w-4 h-4" />
+              <span>Gestion</span>
+            </Link>
+            <Link 
+              to="/" 
+              className="flex items-center gap-1 px-3 py-2 rounded-md hover:bg-gray-100 transition-colors"
+            >
+              <Server className="w-4 h-4" />
+              <span>Équipements</span>
+            </Link>
+          </nav>
+          
           <div className="flex items-center gap-4">
             <div className="relative">
               <button className="p-2 rounded-full hover:bg-gray-100 transition-colors">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z" />
-                </svg>
+                <Bell className="h-5 w-5 text-gray-500" />
                 <span className="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500"></span>
               </button>
             </div>
             <div className="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-medium">
-              AD
+              AP
             </div>
           </div>
         </header>
