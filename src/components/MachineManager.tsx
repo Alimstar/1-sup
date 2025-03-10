@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Plus } from "lucide-react";
 import { MachineForm } from './machines/MachineForm';
 import { MachineTable } from './machines/MachineTable';
@@ -56,7 +56,7 @@ const MachineManager = () => {
   };
 
   const handleSubmit = (formData: Machine) => {
-    const existingMachine = machines.find(m => m.ip === formData.ip && m.id !== formData.id);
+    const existingMachine = allMachines.find(m => m.ip === formData.ip && m.id !== formData.id);
     if (existingMachine) {
       toast({
         title: "Duplicate IP",
@@ -118,7 +118,7 @@ const MachineManager = () => {
           <MachineForm
             onSubmit={handleSubmit}
             onCancel={handleCancelEdit}
-            editingMachine={editingId ? machines.find(m => m.id === editingId) : undefined}
+            editingMachine={editingId ? allMachines.find(m => m.id === editingId) : undefined}
           />
         )}
         

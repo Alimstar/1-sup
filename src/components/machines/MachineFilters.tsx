@@ -48,14 +48,14 @@ export const MachineFilters = ({
         <div>
           <Label htmlFor="filterType" className="sr-only">Filter by Type</Label>
           <Select 
-            value={filterType || ''} 
-            onValueChange={(value) => onFilterChange(value === '' ? null : value)}
+            value={filterType || ""} 
+            onValueChange={(value) => onFilterChange(value === "" ? null : value)}
           >
             <SelectTrigger id="filterType">
               <SelectValue placeholder="Filter by type" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Types</SelectItem>
+              <SelectItem value="all">All Types</SelectItem>
               <SelectItem value="server">Server</SelectItem>
               <SelectItem value="network">Network Equipment</SelectItem>
               <SelectItem value="endpoint">Endpoint</SelectItem>

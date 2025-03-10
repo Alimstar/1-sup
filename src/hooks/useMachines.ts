@@ -49,7 +49,7 @@ export const useMachines = () => {
       );
     }
     
-    if (filterType) {
+    if (filterType && filterType !== 'all') {
       result = result.filter(machine => machine.type === filterType);
     }
     
