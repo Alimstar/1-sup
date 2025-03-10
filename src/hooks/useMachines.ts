@@ -6,6 +6,9 @@ const STORAGE_KEY = 'savedMachines';
 
 export const useMachines = () => {
   const [machines, setMachines] = useState<Machine[]>([]);
+  const [filteredMachines, setFilteredMachines] = useState<Machine[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState<string | null>(null);
 
   // Load machines from localStorage or use mockMachines on startup
   useEffect(() => {
@@ -34,8 +37,54 @@ export const useMachines = () => {
     }
   }, [machines]);
 
+  // Filter and search machines based on searchTerm and filterType
+  useEffect(() => {
+    let result = [...machines];
+    
+    if (searchTerm) {
+      result = result.filter(machine => 
+        machine.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        machine.ip.includes(searchTerm) ||
+        machine.location.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    if (filterType) {
+      result = result.filter(machine => machine.type === filterType);
+    }
+    
+    setFilteredMachines(result);
+  }, [machines, searchTerm, filterType]);
+
+  const addMachine = (machine: Machine) => {
+    const newMachines = [...machines, machine];
+    setMachines(newMachines);
+    return newMachines;
+  };
+
+  const updateMachine = (updatedMachine: Machine) => {
+    const newMachines = machines.map(machine => 
+      machine.id === updatedMachine.id ? updatedMachine : machine
+    );
+    setMachines(newMachines);
+    return newMachines;
+  };
+
+  const deleteMachine = (id: string) => {
+    const newMachines = machines.filter(machine => machine.id !== id);
+    setMachines(newMachines);
+    return newMachines;
+  };
+
   return {
-    machines,
-    setMachines
+    machines: filteredMachines.length > 0 || searchTerm || filterType ? filteredMachines : machines,
+    allMachines: machines,
+    addMachine,
+    updateMachine,
+    deleteMachine,
+    searchTerm,
+    setSearchTerm,
+    filterType,
+    setFilterType
   };
 };

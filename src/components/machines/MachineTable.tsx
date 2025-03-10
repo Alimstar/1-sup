@@ -2,7 +2,7 @@
 import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { ServerCog, Edit, Trash2 } from "lucide-react";
+import { ServerCog, Edit, Trash2, ArrowDown, ArrowUp } from "lucide-react";
 import { cn } from '@/lib/utils';
 import { Machine } from '@/utils/mockMachines';
 
@@ -19,6 +19,16 @@ const getTypeLabel = (type: string) => {
     case 'endpoint': return 'Terminal';
     case 'security': return 'Security';
     default: return type;
+  }
+};
+
+const getTypeIcon = (type: string) => {
+  switch (type) {
+    case 'server': return <ServerCog className="h-4 w-4" />;
+    case 'network': return <ArrowUp className="h-4 w-4" />;
+    case 'endpoint': return <ArrowDown className="h-4 w-4" />;
+    case 'security': return <ServerCog className="h-4 w-4" />;
+    default: return <ServerCog className="h-4 w-4" />;
   }
 };
 
@@ -46,7 +56,7 @@ export const MachineTable = ({ machines, onEdit, onDelete }: MachineTableProps) 
               <TableCell>{machine.ip}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-1">
-                  <ServerCog className="h-4 w-4" />
+                  {getTypeIcon(machine.type)}
                   <span>{getTypeLabel(machine.type)}</span>
                 </div>
               </TableCell>
@@ -90,7 +100,7 @@ export const MachineTable = ({ machines, onEdit, onDelete }: MachineTableProps) 
           {machines.length === 0 && (
             <TableRow>
               <TableCell colSpan={7} className="text-center py-6 text-muted-foreground">
-                No machines added. Click "Add Machine" to start.
+                No machines found. {machines.length === 0 ? "Click \"Add Machine\" to start." : "Try adjusting your filters."}
               </TableCell>
             </TableRow>
           )}

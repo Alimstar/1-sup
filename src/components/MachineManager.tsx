@@ -5,13 +5,23 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { MachineForm } from './machines/MachineForm';
 import { MachineTable } from './machines/MachineTable';
+import { MachineFilters } from './machines/MachineFilters';
 import { useMachines } from '@/hooks/useMachines';
 import { Machine } from '@/utils/mockMachines';
 
 const MachineManager = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const { machines, setMachines } = useMachines();
+  const { 
+    machines, 
+    addMachine, 
+    updateMachine, 
+    deleteMachine,
+    searchTerm,
+    setSearchTerm,
+    filterType,
+    setFilterType
+  } = useMachines();
   const { toast } = useToast();
 
   const handleAddMachine = () => {
@@ -25,8 +35,7 @@ const MachineManager = () => {
   };
 
   const handleDeleteMachine = (id: string) => {
-    const updatedMachines = machines.filter(machine => machine.id !== id);
-    setMachines(updatedMachines);
+    deleteMachine(id);
     
     toast({
       title: "Machine Deleted",
@@ -50,7 +59,6 @@ const MachineManager = () => {
       return;
     }
 
-    let updatedMachines;
     if (isAdding) {
       const newMachine: Machine = {
         ...formData,
@@ -59,23 +67,17 @@ const MachineManager = () => {
         addedBy: 'admin1',
       };
       
-      updatedMachines = [...machines, newMachine];
+      addMachine(newMachine);
       toast({
         title: "Machine Added",
         description: "The new machine has been successfully added",
       });
     } else if (editingId) {
-      updatedMachines = machines.map(machine => 
-        machine.id === editingId ? {...formData} : machine
-      );
+      updateMachine({...formData});
       toast({
         title: "Machine Updated",
         description: "The machine information has been updated",
       });
-    }
-
-    if (updatedMachines) {
-      setMachines(updatedMachines);
     }
 
     setIsAdding(false);
@@ -95,6 +97,13 @@ const MachineManager = () => {
             Add Machine
           </Button>
         </div>
+        
+        <MachineFilters 
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
+          filterType={filterType}
+          onFilterChange={setFilterType}
+        />
         
         {(isAdding || editingId) && (
           <MachineForm
