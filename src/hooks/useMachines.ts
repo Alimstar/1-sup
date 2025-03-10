@@ -1,43 +1,26 @@
 
 import { useState, useEffect } from 'react';
-import { Machine, mockMachines } from '@/utils/mockMachines';
-
-const STORAGE_KEY = 'savedMachines';
+import { Machine } from '@/db/types';
+import LocalStorageDB from '@/db/localStorageDB';
 
 export const useMachines = () => {
+  const db = LocalStorageDB.getInstance();
   const [machines, setMachines] = useState<Machine[]>([]);
   const [filteredMachines, setFilteredMachines] = useState<Machine[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string | null>(null);
 
-  // Load machines from localStorage or use mockMachines on startup
+  // Charger les machines depuis la base de données
   useEffect(() => {
-    const savedMachines = localStorage.getItem(STORAGE_KEY);
-    if (savedMachines) {
-      try {
-        const parsedMachines = JSON.parse(savedMachines).map((machine: any) => ({
-          ...machine,
-          addedDate: new Date(machine.addedDate)
-        }));
-        setMachines(parsedMachines);
-      } catch (error) {
-        console.error('Error loading machines:', error);
-        setMachines(mockMachines);
-      }
-    } else {
-      setMachines(mockMachines);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(mockMachines));
-    }
+    const loadMachines = () => {
+      const dbMachines = db.getMachines();
+      setMachines(dbMachines);
+    };
+    
+    loadMachines();
   }, []);
 
-  // Update localStorage whenever machines change
-  useEffect(() => {
-    if (machines.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(machines));
-    }
-  }, [machines]);
-
-  // Filter and search machines based on searchTerm and filterType
+  // Filtrer et rechercher les machines
   useEffect(() => {
     let result = [...machines];
     
@@ -56,24 +39,42 @@ export const useMachines = () => {
     setFilteredMachines(result);
   }, [machines, searchTerm, filterType]);
 
-  const addMachine = (machine: Machine) => {
-    const newMachines = [...machines, machine];
-    setMachines(newMachines);
-    return newMachines;
+  const addMachine = (machineData: Omit<Machine, 'id' | 'addedDate' | 'addedBy'>) => {
+    try {
+      const newMachine = db.addMachine({
+        ...machineData,
+        addedBy: 'admin1' // Simuler l'utilisateur actuel
+      });
+      setMachines(db.getMachines());
+      return true;
+    } catch (error) {
+      console.error('Error adding machine:', error);
+      return false;
+    }
   };
 
   const updateMachine = (updatedMachine: Machine) => {
-    const newMachines = machines.map(machine => 
-      machine.id === updatedMachine.id ? updatedMachine : machine
-    );
-    setMachines(newMachines);
-    return newMachines;
+    try {
+      db.updateMachine(updatedMachine);
+      setMachines(db.getMachines());
+      return true;
+    } catch (error) {
+      console.error('Error updating machine:', error);
+      return false;
+    }
   };
 
   const deleteMachine = (id: string) => {
-    const newMachines = machines.filter(machine => machine.id !== id);
-    setMachines(newMachines);
-    return newMachines;
+    try {
+      const success = db.deleteMachine(id);
+      if (success) {
+        setMachines(db.getMachines());
+      }
+      return success;
+    } catch (error) {
+      console.error('Error deleting machine:', error);
+      return false;
+    }
   };
 
   return {

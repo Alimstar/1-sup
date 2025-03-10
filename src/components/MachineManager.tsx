@@ -8,7 +8,7 @@ import { MachineForm } from './machines/MachineForm';
 import { MachineTable } from './machines/MachineTable';
 import { MachineFilters } from './machines/MachineFilters';
 import { useMachines } from '@/hooks/useMachines';
-import { Machine } from '@/utils/mockMachines';
+import { Machine } from '@/db/types';
 
 const MachineManager = () => {
   const [isAdding, setIsAdding] = useState(false);
@@ -39,12 +39,20 @@ const MachineManager = () => {
 
   const handleDeleteConfirm = () => {
     if (machineToDelete) {
-      deleteMachine(machineToDelete);
+      const success = deleteMachine(machineToDelete);
       
-      toast({
-        title: "Machine Deleted",
-        description: "The machine has been permanently deleted from the system",
-      });
+      if (success) {
+        toast({
+          title: "Machine Deleted",
+          description: "The machine has been permanently deleted from the system",
+        });
+      } else {
+        toast({
+          title: "Deletion Failed",
+          description: "There was an error deleting the machine",
+          variant: "destructive"
+        });
+      }
       
       setMachineToDelete(null);
     }
@@ -55,7 +63,8 @@ const MachineManager = () => {
     setEditingId(null);
   };
 
-  const handleSubmit = (formData: Machine) => {
+  const handleSubmit = (formData: Omit<Machine, 'id' | 'addedDate' | 'addedBy'> & { id?: string }) => {
+    // Vérifier s'il y a un IP en double
     const existingMachine = allMachines.find(m => m.ip === formData.ip && m.id !== formData.id);
     if (existingMachine) {
       toast({
@@ -66,25 +75,49 @@ const MachineManager = () => {
       return;
     }
 
+    let success;
     if (isAdding) {
-      const newMachine: Machine = {
-        ...formData,
-        id: `machine${Date.now()}`,
-        addedDate: new Date(),
-        addedBy: 'admin1',
-      };
+      // Ajouter une nouvelle machine
+      const { id, addedDate, ...machineData } = formData;
+      success = addMachine(machineData);
       
-      addMachine(newMachine);
-      toast({
-        title: "Machine Added",
-        description: "The new machine has been successfully added to the system",
-      });
+      if (success) {
+        toast({
+          title: "Machine Added",
+          description: "The new machine has been successfully added to the system",
+        });
+      } else {
+        toast({
+          title: "Addition Failed",
+          description: "There was an error adding the machine",
+          variant: "destructive"
+        });
+        return;
+      }
     } else if (editingId) {
-      updateMachine({...formData});
-      toast({
-        title: "Machine Updated",
-        description: "The machine information has been updated",
-      });
+      // Mettre à jour une machine existante
+      const machineToUpdate = allMachines.find(m => m.id === editingId);
+      if (machineToUpdate) {
+        success = updateMachine({
+          ...machineToUpdate,
+          ...formData,
+          id: editingId
+        });
+        
+        if (success) {
+          toast({
+            title: "Machine Updated",
+            description: "The machine information has been updated",
+          });
+        } else {
+          toast({
+            title: "Update Failed",
+            description: "There was an error updating the machine",
+            variant: "destructive"
+          });
+          return;
+        }
+      }
     }
 
     setIsAdding(false);

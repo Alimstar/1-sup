@@ -1,7 +1,5 @@
-
-import React, { useState, useEffect } from 'react';
-import { useToast } from '@/hooks/use-toast';
-import { User, mockUsers } from '@/utils/mockUsers';
+import React, { useState } from 'react';
+import { useUsers } from '@/hooks/useUsers';
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
@@ -27,9 +25,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { toast } from "sonner"
 
-// Clé de stockage pour localStorage
-const STORAGE_KEY = 'savedUsers';
-
 // Schéma de validation amélioré
 const formSchema = z.object({
   fullName: z.string().min(3, {
@@ -54,28 +49,8 @@ const formSchema = z.object({
 })
 
 const AddUserForm = () => {
-  const { toast: uiToast } = useToast();
-  const [users, setUsers] = useState<User[]>([]);
+  const { addUser, getUserByEmail } = useUsers();
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Charger les utilisateurs depuis localStorage
-  useEffect(() => {
-    const savedUsers = localStorage.getItem(STORAGE_KEY);
-    if (savedUsers) {
-      try {
-        const parsedUsers = JSON.parse(savedUsers).map((user: any) => ({
-          ...user,
-          createdAt: user.createdAt ? new Date(user.createdAt) : undefined
-        }));
-        setUsers(parsedUsers);
-      } catch (error) {
-        console.error('Error loading users:', error);
-        setUsers(mockUsers);
-      }
-    } else {
-      setUsers(mockUsers);
-    }
-  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -96,45 +71,43 @@ const AddUserForm = () => {
     // Simuler un délai de traitement
     setTimeout(() => {
       // Vérifier si l'email existe déjà
-      if (users.some(user => user.email === values.email)) {
-        uiToast({
-          title: "Erreur",
+      if (getUserByEmail(values.email)) {
+        toast.error("Erreur", {
           description: "Un utilisateur avec cet email existe déjà",
-          variant: "destructive"
         });
         setIsSubmitting(false);
         return;
       }
 
-      // Créer un nouvel utilisateur avec les champs supplémentaires
-      const newUser: User = {
-        id: `user${Date.now()}`,
+      // Ajouter l'utilisateur
+      const success = addUser({
         fullName: values.fullName,
         email: values.email,
-        password: values.password, // Dans une vraie application, il faudrait hasher le mot de passe
+        password: values.password,
         role: values.role,
         department: values.department || "Non spécifié",
         isActive: values.isActive,
-        createdAt: new Date(),
-      };
-
-      // Ajouter l'utilisateur à la liste et persister dans localStorage
-      const updatedUsers = [...users, newUser];
-      setUsers(updatedUsers);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUsers));
-
-      // Notification toast réussie
-      toast.success("Utilisateur ajouté", {
-        description: `${values.fullName} a été ajouté avec succès.`,
       });
-      
-      if (values.sendWelcomeEmail) {
-        toast.info("Email de bienvenue envoyé", {
-          description: `Un email de bienvenue a été envoyé à ${values.email}`,
+
+      if (success) {
+        // Notification toast réussie
+        toast.success("Utilisateur ajouté", {
+          description: `${values.fullName} a été ajouté avec succès.`,
+        });
+        
+        if (values.sendWelcomeEmail) {
+          toast.info("Email de bienvenue envoyé", {
+            description: `Un email de bienvenue a été envoyé à ${values.email}`,
+          });
+        }
+
+        form.reset();
+      } else {
+        toast.error("Erreur", {
+          description: "Une erreur s'est produite lors de l'ajout de l'utilisateur",
         });
       }
-
-      form.reset();
+      
       setIsSubmitting(false);
     }, 800);
   }

@@ -1,62 +1,46 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
-import { mockUsers, User } from '@/utils/mockUsers';
+import { User } from '@/db/types';
+import { useUsers } from '@/hooks/useUsers';
 import { Shield, ShieldCheck, UserCog, Trash2, UserPlus } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
-const STORAGE_KEY = 'savedUsers';
-
 const UserList = () => {
-  const [users, setUsers] = useState<User[]>([]);
+  const { users, updateUser, deleteUser } = useUsers();
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
   const { toast } = useToast();
   
-  // Charger les utilisateurs depuis localStorage ou utiliser mockUsers au démarrage
-  useEffect(() => {
-    const savedUsers = localStorage.getItem(STORAGE_KEY);
-    if (savedUsers) {
-      try {
-        const parsedUsers = JSON.parse(savedUsers).map((user: any) => ({
-          ...user,
-          createdAt: user.createdAt ? new Date(user.createdAt) : undefined
-        }));
-        setUsers(parsedUsers);
-      } catch (error) {
-        console.error('Error loading users:', error);
-        setUsers(mockUsers);
-      }
-    } else {
-      setUsers(mockUsers);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(mockUsers));
-    }
-  }, []);
-
-  // Mettre à jour localStorage à chaque changement d'utilisateurs
-  useEffect(() => {
-    if (users.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
-    }
-  }, [users]);
-  
   const handleDeleteConfirm = () => {
-    // Ne pas permettre la suppression de l'administrateur principal
-    if (userToDelete === "admin1") {
-      toast({
-        title: "Action non autorisée",
-        description: "L'administrateur principal ne peut pas être supprimé",
-        variant: "destructive"
-      });
+    if (userToDelete) {
+      // Ne pas permettre la suppression de l'administrateur principal
+      if (userToDelete === "admin1") {
+        toast({
+          title: "Action non autorisée",
+          description: "L'administrateur principal ne peut pas être supprimé",
+          variant: "destructive"
+        });
+        setUserToDelete(null);
+        return;
+      }
+      
+      const success = deleteUser(userToDelete);
+      
+      if (success) {
+        toast({
+          title: "Utilisateur supprimé",
+          description: "L'utilisateur a été supprimé définitivement du système"
+        });
+      } else {
+        toast({
+          title: "Suppression échouée",
+          description: "Une erreur s'est produite lors de la suppression de l'utilisateur",
+          variant: "destructive"
+        });
+      }
+      
       setUserToDelete(null);
-      return;
     }
-    
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userToDelete));
-    toast({
-      title: "Utilisateur supprimé",
-      description: "L'utilisateur a été supprimé définitivement du système"
-    });
-    setUserToDelete(null);
   };
   
   const handleToggleAdmin = (userId: string) => {
@@ -70,21 +54,29 @@ const UserList = () => {
       return;
     }
     
-    setUsers(prevUsers => 
-      prevUsers.map(user => 
-        user.id === userId 
-          ? {...user, role: user.role === 'admin' ? 'user' : 'admin'} 
-          : user
-      )
-    );
-    
-    const targetUser = users.find(user => user.id === userId);
-    const newRole = targetUser?.role === 'admin' ? 'utilisateur' : 'administrateur';
-    
-    toast({
-      title: "Rôle modifié",
-      description: `Utilisateur promu au rôle de ${newRole}`
-    });
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      const updatedUser = {
+        ...user,
+        role: user.role === 'admin' ? 'user' : 'admin'
+      };
+      
+      const success = updateUser(updatedUser);
+      
+      if (success) {
+        const newRole = user.role === 'admin' ? 'utilisateur' : 'administrateur';
+        toast({
+          title: "Rôle modifié",
+          description: `Utilisateur promu au rôle de ${newRole}`
+        });
+      } else {
+        toast({
+          title: "Modification échouée",
+          description: "Une erreur s'est produite lors de la modification du rôle",
+          variant: "destructive"
+        });
+      }
+    }
   };
   
   const getRoleIcon = (role: string) => {
