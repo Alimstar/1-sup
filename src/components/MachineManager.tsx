@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Plus } from "lucide-react";
 import { MachineForm } from './machines/MachineForm';
 import { MachineTable } from './machines/MachineTable';
@@ -12,8 +13,10 @@ import { Machine } from '@/utils/mockMachines';
 const MachineManager = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [machineToDelete, setMachineToDelete] = useState<string | null>(null);
   const { 
     machines, 
+    allMachines,
     addMachine, 
     updateMachine, 
     deleteMachine,
@@ -34,13 +37,17 @@ const MachineManager = () => {
     setIsAdding(false);
   };
 
-  const handleDeleteMachine = (id: string) => {
-    deleteMachine(id);
-    
-    toast({
-      title: "Machine Deleted",
-      description: "The machine has been successfully deleted",
-    });
+  const handleDeleteConfirm = () => {
+    if (machineToDelete) {
+      deleteMachine(machineToDelete);
+      
+      toast({
+        title: "Machine Deleted",
+        description: "The machine has been permanently deleted from the system",
+      });
+      
+      setMachineToDelete(null);
+    }
   };
 
   const handleCancelEdit = () => {
@@ -70,7 +77,7 @@ const MachineManager = () => {
       addMachine(newMachine);
       toast({
         title: "Machine Added",
-        description: "The new machine has been successfully added",
+        description: "The new machine has been successfully added to the system",
       });
     } else if (editingId) {
       updateMachine({...formData});
@@ -103,6 +110,8 @@ const MachineManager = () => {
           onSearchChange={setSearchTerm}
           filterType={filterType}
           onFilterChange={setFilterType}
+          totalMachines={allMachines.length}
+          filteredCount={machines.length}
         />
         
         {(isAdding || editingId) && (
@@ -116,9 +125,26 @@ const MachineManager = () => {
         <MachineTable
           machines={machines}
           onEdit={handleEditMachine}
-          onDelete={handleDeleteMachine}
+          onDelete={(id) => setMachineToDelete(id)}
         />
       </div>
+
+      <AlertDialog open={!!machineToDelete} onOpenChange={(open) => !open && setMachineToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm machine deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the machine from the system.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} className="bg-red-600 hover:bg-red-700">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { User, mockUsers } from '@/utils/mockUsers';
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -27,6 +27,9 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Card, CardHeader, CardContent, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { toast } from "sonner"
 
+// Clé de stockage pour localStorage
+const STORAGE_KEY = 'savedUsers';
+
 // Schéma de validation amélioré
 const formSchema = z.object({
   fullName: z.string().min(3, {
@@ -52,8 +55,27 @@ const formSchema = z.object({
 
 const AddUserForm = () => {
   const { toast: uiToast } = useToast();
-  const [users, setUsers] = useState<User[]>(mockUsers);
+  const [users, setUsers] = useState<User[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Charger les utilisateurs depuis localStorage
+  useEffect(() => {
+    const savedUsers = localStorage.getItem(STORAGE_KEY);
+    if (savedUsers) {
+      try {
+        const parsedUsers = JSON.parse(savedUsers).map((user: any) => ({
+          ...user,
+          createdAt: user.createdAt ? new Date(user.createdAt) : undefined
+        }));
+        setUsers(parsedUsers);
+      } catch (error) {
+        console.error('Error loading users:', error);
+        setUsers(mockUsers);
+      }
+    } else {
+      setUsers(mockUsers);
+    }
+  }, []);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -96,9 +118,10 @@ const AddUserForm = () => {
         createdAt: new Date(),
       };
 
-      // Ajouter l'utilisateur à la liste
-      setUsers(prevUsers => [...prevUsers, newUser]);
-      mockUsers.push(newUser);
+      // Ajouter l'utilisateur à la liste et persister dans localStorage
+      const updatedUsers = [...users, newUser];
+      setUsers(updatedUsers);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUsers));
 
       // Notification toast réussie
       toast.success("Utilisateur ajouté", {

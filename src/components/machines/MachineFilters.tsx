@@ -11,9 +11,18 @@ interface MachineFiltersProps {
   onSearchChange: (value: string) => void;
   filterType: string | null;
   onFilterChange: (value: string | null) => void;
+  totalMachines: number;
+  filteredCount: number;
 }
 
-export const MachineFilters = ({ searchTerm, onSearchChange, filterType, onFilterChange }: MachineFiltersProps) => {
+export const MachineFilters = ({ 
+  searchTerm, 
+  onSearchChange, 
+  filterType, 
+  onFilterChange,
+  totalMachines,
+  filteredCount
+}: MachineFiltersProps) => {
   const handleReset = () => {
     onSearchChange('');
     onFilterChange(null);
@@ -55,7 +64,12 @@ export const MachineFilters = ({ searchTerm, onSearchChange, filterType, onFilte
           </Select>
         </div>
         
-        <div className="flex items-end">
+        <div className="flex items-end justify-between gap-4">
+          <div className="text-sm text-muted-foreground">
+            {searchTerm || filterType ? 
+              `Showing ${filteredCount} of ${totalMachines} machines` : 
+              `${totalMachines} machines total`}
+          </div>
           <Button 
             variant="outline" 
             onClick={handleReset}

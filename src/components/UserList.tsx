@@ -1,29 +1,62 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { mockUsers, User } from '@/utils/mockUsers';
 import { Shield, ShieldCheck, UserCog, Trash2, UserPlus } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+
+const STORAGE_KEY = 'savedUsers';
 
 const UserList = () => {
-  const [users, setUsers] = useState<User[]>(mockUsers);
+  const [users, setUsers] = useState<User[]>([]);
+  const [userToDelete, setUserToDelete] = useState<string | null>(null);
   const { toast } = useToast();
   
-  const handleDeleteUser = (userId: string) => {
+  // Charger les utilisateurs depuis localStorage ou utiliser mockUsers au démarrage
+  useEffect(() => {
+    const savedUsers = localStorage.getItem(STORAGE_KEY);
+    if (savedUsers) {
+      try {
+        const parsedUsers = JSON.parse(savedUsers).map((user: any) => ({
+          ...user,
+          createdAt: user.createdAt ? new Date(user.createdAt) : undefined
+        }));
+        setUsers(parsedUsers);
+      } catch (error) {
+        console.error('Error loading users:', error);
+        setUsers(mockUsers);
+      }
+    } else {
+      setUsers(mockUsers);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mockUsers));
+    }
+  }, []);
+
+  // Mettre à jour localStorage à chaque changement d'utilisateurs
+  useEffect(() => {
+    if (users.length > 0) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+  }, [users]);
+  
+  const handleDeleteConfirm = () => {
     // Ne pas permettre la suppression de l'administrateur principal
-    if (userId === "admin1") {
+    if (userToDelete === "admin1") {
       toast({
         title: "Action non autorisée",
         description: "L'administrateur principal ne peut pas être supprimé",
         variant: "destructive"
       });
+      setUserToDelete(null);
       return;
     }
     
-    setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+    setUsers(prevUsers => prevUsers.filter(user => user.id !== userToDelete));
     toast({
       title: "Utilisateur supprimé",
-      description: "L'utilisateur a été supprimé avec succès"
+      description: "L'utilisateur a été supprimé définitivement du système"
     });
+    setUserToDelete(null);
   };
   
   const handleToggleAdmin = (userId: string) => {
@@ -103,7 +136,7 @@ const UserList = () => {
               </button>
               
               <button
-                onClick={() => handleDeleteUser(user.id)}
+                onClick={() => setUserToDelete(user.id)}
                 className="p-1.5 rounded-full hover:bg-red-50 transition-colors"
                 title="Supprimer l'utilisateur"
               >
@@ -112,7 +145,30 @@ const UserList = () => {
             </div>
           </div>
         ))}
+        
+        {users.length === 0 && (
+          <div className="p-8 text-center text-muted-foreground">
+            Aucun utilisateur trouvé. Utilisez le formulaire ci-dessus pour ajouter des utilisateurs.
+          </div>
+        )}
       </div>
+
+      <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. L'utilisateur sera définitivement supprimé du système.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteConfirm} className="bg-red-600 hover:bg-red-700">
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
