@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@/db/types';
@@ -56,9 +55,9 @@ const UserList = () => {
     
     const user = users.find(u => u.id === userId);
     if (user) {
-      const updatedUser = {
+      const updatedUser: User = {
         ...user,
-        role: user.role === 'admin' ? 'user' : 'admin'
+        role: user.role === 'admin' ? 'user' as const : 'admin' as const
       };
       
       const success = updateUser(updatedUser);

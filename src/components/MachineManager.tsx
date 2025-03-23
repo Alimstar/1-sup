@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
@@ -78,7 +77,7 @@ const MachineManager = () => {
     let success;
     if (isAdding) {
       // Ajouter une nouvelle machine
-      const { id, addedDate, ...machineData } = formData;
+      const { id, ...machineData } = formData;
       success = addMachine(machineData);
       
       if (success) {
