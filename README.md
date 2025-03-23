@@ -1,10 +1,61 @@
-# Welcome to your Lovable project
+# Fault Forecaster
 
 ## Project info
 
 **URL**: https://lovable.dev/projects/ded5849d-24aa-44a5-aa56-159e64992bfd
 
-## How can I edit this code?
+## Comment compiler et déployer
+
+### Compilation locale
+
+Pour compiler l'application pour la production:
+
+```sh
+# Installer les dépendances
+npm install
+
+# Compiler l'application
+npm run build
+
+# Prévisualiser la version de production localement
+npm run preview
+```
+
+### Déploiement avec Docker
+
+L'application peut être facilement déployée avec Docker:
+
+```sh
+# Construire l'image Docker
+docker build -t fault-forecaster .
+
+# Exécuter le conteneur
+docker run -p 80:80 fault-forecaster
+```
+
+### Déploiement sur un serveur
+
+Vous pouvez utiliser le script de déploiement fourni:
+
+```sh
+# Rendre le script exécutable
+chmod +x deploy.sh
+
+# Exécuter le script
+./deploy.sh
+```
+
+Puis suivez les instructions affichées pour transférer les fichiers vers votre serveur.
+
+### Options de déploiement cloud
+
+L'application peut également être déployée sur:
+
+- **Netlify**: Connectez votre dépôt GitHub et configurez les paramètres de build.
+- **Vercel**: Importez votre projet depuis GitHub et laissez Vercel gérer le déploiement.
+- **GitHub Pages**: Utilisez l'action GitHub pour déployer automatiquement après un push.
+
+## Comment modifier ce code?
 
 There are several ways of editing your application.
 
