@@ -18,7 +18,7 @@ function createWindow() {
 
   // En fonction du mode (dev ou production)
   const startUrl = isDev 
-    ? 'http://localhost:8081' // Le port que Vite utilise selon vos logs
+    ? 'http://localhost:8080' // Mise à jour du port pour correspondre à vite.config.ts
     : `file://${path.join(__dirname, '../dist/index.html')}`;
   
   mainWindow.loadURL(startUrl);
