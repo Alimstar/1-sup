@@ -8,7 +8,7 @@ const packageJson = require(packageJsonPath);
 // Ajouter les scripts pour Electron
 packageJson.scripts = {
   ...packageJson.scripts,
-  "electron:dev": "concurrently \"cross-env ELECTRON_RUN=true npm run dev\" \"wait-on http://localhost:8080 && electron electron/main.js\"",
+  "electron:dev": "concurrently \"cross-env ELECTRON_RUN=true npm run dev\" \"wait-on http://localhost:8081 && electron electron/main.js\"",
   "electron:build": "npm run build && electron-builder",
   "electron:package": "cross-env ELECTRON_RUN=true electron-builder build --win -c electron-builder.json"
 };
