@@ -10,6 +10,9 @@ COPY package*.json ./
 # Installer les dépendances
 RUN npm ci
 
+# Installer Terser explicitement
+RUN npm install terser
+
 # Copier le reste du code source
 COPY . .
 
