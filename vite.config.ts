@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          ui: ['@/components/ui'],
+          // Suppression de l'importation problématique du dossier ui
         },
       },
     },
