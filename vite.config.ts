@@ -8,7 +8,7 @@ import { componentTagger } from "lovable-tagger";
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
-    port: 8080,
+    port: 8081,
   },
   plugins: [
     react(),
@@ -29,9 +29,10 @@ export default defineConfig(({ mode }) => ({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          // Suppression de l'importation problématique du dossier ui
         },
       },
     },
   },
+  // Ajout de la configuration pour Electron
+  base: process.env.ELECTRON_RUN ? './' : '/',
 }));
