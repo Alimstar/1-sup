@@ -2,7 +2,9 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
-import { Gauge, Users, Server, Bell } from 'lucide-react';
+import { Gauge, Users, Server, Bell, LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,6 +12,8 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children, className }) => {
+  const { user, logout } = useAuth();
+
   return (
     <div className={cn(
       "min-h-screen bg-gradient-to-br from-blue-50 to-white overflow-hidden",
@@ -62,9 +66,27 @@ const Layout: React.FC<LayoutProps> = ({ children, className }) => {
                 <span className="absolute top-0 right-0 h-2 w-2 rounded-full bg-red-500"></span>
               </button>
             </div>
-            <div className="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-medium">
-              AP
-            </div>
+            
+            {user && (
+              <div className="flex items-center gap-3">
+                <div className="hidden md:block text-right">
+                  <p className="text-sm font-medium">{user.fullName}</p>
+                  <p className="text-xs text-gray-500">{user.role === 'admin' ? 'Administrateur' : user.role === 'supervisor' ? 'Superviseur' : 'Utilisateur'}</p>
+                </div>
+                <div className="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-medium">
+                  {user.fullName.split(' ').map(n => n[0]).join('')}
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={logout} 
+                  title="Déconnexion"
+                  className="rounded-full hover:bg-red-100 hover:text-red-600"
+                >
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
           </div>
         </header>
         <main>
