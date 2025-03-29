@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useUsers } from '@/hooks/useUsers';
+import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const { getUserByEmail } = useUsers();
+  const { login } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -57,13 +59,13 @@ const Login = () => {
         return;
       }
 
-      // Stocker les informations de l'utilisateur connecté dans localStorage
-      localStorage.setItem('currentUser', JSON.stringify({
+      // Utiliser la fonction login du hook useAuth
+      login({
         id: user.id,
         fullName: user.fullName,
         email: user.email,
         role: user.role
-      }));
+      });
 
       // Afficher un message de succès
       toast({
