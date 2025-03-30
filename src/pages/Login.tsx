@@ -95,6 +95,17 @@ const Login = () => {
     }
   };
 
+  // Ajoutons une fonction pour remplir automatiquement les informations de démonstration
+  const fillDemoCredentials = (userType: 'admin' | 'user') => {
+    if (userType === 'admin') {
+      setEmail('admin@netvision.fr');
+      setPassword('Admin123');
+    } else {
+      setEmail('jean.dupont@netvision.fr');
+      setPassword('User123');
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-white p-4">
       <div className="w-full max-w-md">
@@ -158,8 +169,28 @@ const Login = () => {
           
           <div className="mt-6 pt-4 border-t border-gray-100 text-center text-sm text-gray-500">
             <p>Pour une démonstration, utilisez:</p>
-            <p className="mt-1"><strong>Admin:</strong> admin@netvision.fr / Admin123</p>
-            <p><strong>Utilisateur:</strong> jean.dupont@netvision.fr / User123</p>
+            <div className="mt-2 space-y-2">
+              <div className="flex flex-col sm:flex-row sm:space-x-2 justify-center">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="text-xs"
+                  onClick={() => fillDemoCredentials('admin')}
+                >
+                  Connexion Admin
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="text-xs mt-2 sm:mt-0"
+                  onClick={() => fillDemoCredentials('user')}
+                >
+                  Connexion Utilisateur
+                </Button>
+              </div>
+              <p><strong>Admin:</strong> admin@netvision.fr / Admin123</p>
+              <p><strong>Utilisateur:</strong> jean.dupont@netvision.fr / User123</p>
+            </div>
           </div>
         </div>
       </div>
