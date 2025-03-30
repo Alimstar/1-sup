@@ -2,9 +2,17 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
-import { Gauge, Users, Server, Bell, LogOut } from 'lucide-react';
+import { Gauge, Users, Server, Bell, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -73,18 +81,28 @@ const Layout: React.FC<LayoutProps> = ({ children, className }) => {
                   <p className="text-sm font-medium">{user.fullName}</p>
                   <p className="text-xs text-gray-500">{user.role === 'admin' ? 'Administrateur' : user.role === 'supervisor' ? 'Superviseur' : 'Utilisateur'}</p>
                 </div>
-                <div className="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-medium">
-                  {user.fullName.split(' ').map(n => n[0]).join('')}
-                </div>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={logout} 
-                  title="Déconnexion"
-                  className="rounded-full hover:bg-red-100 hover:text-red-600"
-                >
-                  <LogOut className="h-4 w-4" />
-                </Button>
+                
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <div className="h-8 w-8 rounded-full bg-blue-200 flex items-center justify-center text-blue-700 font-medium cursor-pointer">
+                      {user.fullName.split(' ').map(n => n[0]).join('')}
+                    </div>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Mon compte</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to="/profile" className="flex items-center gap-2 cursor-pointer">
+                        <User className="h-4 w-4" />
+                        Profil
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={logout} className="flex items-center gap-2 cursor-pointer text-red-600">
+                      <LogOut className="h-4 w-4" />
+                      Déconnexion
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             )}
           </div>

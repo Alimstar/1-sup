@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import UserManagement from "./pages/UserManagement";
 import Statistics from "./pages/Statistics";
 import Login from "./pages/Login";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,6 +40,12 @@ const App = () => (
           <Route path="/statistiques" element={
             <PrivateRoute>
               <Statistics />
+            </PrivateRoute>
+          } />
+          
+          <Route path="/profile" element={
+            <PrivateRoute>
+              <Profile />
             </PrivateRoute>
           } />
           

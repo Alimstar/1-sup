@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useUsers } from '@/hooks/useUsers';
@@ -6,16 +7,22 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { LockKeyhole, Mail, Shield } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const { getUserByEmail } = useUsers();
-  const { login, authenticate } = useAuth();
+  const { login, authenticate, rememberMe: savedRememberMe } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setRememberMe(savedRememberMe);
+  }, [savedRememberMe]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +72,7 @@ const Login = () => {
           fullName: user.fullName,
           email: user.email,
           role: user.role
-        });
+        }, rememberMe);
 
         // Afficher un message de succès
         toast({
@@ -131,6 +138,17 @@ const Login = () => {
                   disabled={loading}
                 />
               </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Checkbox 
+                id="rememberMe" 
+                checked={rememberMe} 
+                onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+              />
+              <Label htmlFor="rememberMe" className="text-sm cursor-pointer">
+                Se souvenir de moi
+              </Label>
             </div>
             
             <Button type="submit" className="w-full" disabled={loading}>
