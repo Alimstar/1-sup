@@ -8,13 +8,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { LockKeyhole, Mail, Shield } from 'lucide-react';
+import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { LockKeyhole, Mail, Shield, AlertTriangle, X } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { getUserByEmail } = useUsers();
   const { login, authenticate, rememberMe: savedRememberMe } = useAuth();
   const { toast } = useToast();
@@ -27,26 +29,19 @@ const Login = () => {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
 
     try {
       // Vérifier que les champs sont remplis
       if (!email || !password) {
-        toast({
-          title: "Champs manquants",
-          description: "Veuillez remplir tous les champs",
-          variant: "destructive"
-        });
+        setError("Veuillez remplir tous les champs");
         setLoading(false);
         return;
       }
 
       // Vérifier si l'utilisateur existe et si le mot de passe correspond
       if (!authenticate(email, password)) {
-        toast({
-          title: "Connexion échouée",
-          description: "Email ou mot de passe incorrect",
-          variant: "destructive"
-        });
+        setError("Email ou mot de passe incorrect");
         setLoading(false);
         return;
       }
@@ -56,11 +51,7 @@ const Login = () => {
 
       // Vérifier si l'utilisateur est actif
       if (user && user.isActive === false) {
-        toast({
-          title: "Compte inactif",
-          description: "Votre compte a été désactivé. Veuillez contacter un administrateur.",
-          variant: "destructive"
-        });
+        setError("Votre compte a été désactivé. Veuillez contacter un administrateur.");
         setLoading(false);
         return;
       }
@@ -85,11 +76,7 @@ const Login = () => {
       }
     } catch (error) {
       console.error('Erreur de connexion:', error);
-      toast({
-        title: "Erreur",
-        description: "Une erreur s'est produite lors de la connexion",
-        variant: "destructive"
-      });
+      setError("Une erreur s'est produite lors de la connexion");
     } finally {
       setLoading(false);
     }
@@ -104,6 +91,12 @@ const Login = () => {
       setEmail('jean.dupont@netvision.fr');
       setPassword('User123');
     }
+    // Réinitialiser le message d'erreur quand on change les identifiants
+    setError(null);
+  };
+
+  const dismissError = () => {
+    setError(null);
   };
 
   return (
@@ -118,6 +111,22 @@ const Login = () => {
         </div>
         
         <div className="bg-white rounded-xl shadow-lg p-8 border border-gray-100">
+          {error && (
+            <Alert variant="destructive" className="mb-6 pr-12 relative">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle className="font-medium">Connexion échouée</AlertTitle>
+              <AlertDescription>
+                {error}
+              </AlertDescription>
+              <button 
+                onClick={dismissError} 
+                className="absolute right-4 top-4 rounded-full p-0.5 text-destructive hover:bg-destructive/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Alert>
+          )}
+          
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="email">Adresse email</Label>
