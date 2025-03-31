@@ -8,7 +8,7 @@ import DeviceList from '@/components/DeviceList';
 import PredictionModule from '@/components/PredictionModule';
 import NetworkMetrics from '@/components/NetworkMetrics';
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users } from "lucide-react";
+import { BarChart3, Users, BookOpen } from "lucide-react";
 
 const Index = () => {
   return (
@@ -17,6 +17,12 @@ const Index = () => {
         <div className="flex justify-between items-center">
           <h1 className="text-2xl font-semibold">Tableau de Bord</h1>
           <div className="flex gap-3">
+            <Link to="/documentation">
+              <Button variant="outline" className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4" />
+                Documentation
+              </Button>
+            </Link>
             <Link to="/statistiques">
               <Button variant="outline" className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4" />
