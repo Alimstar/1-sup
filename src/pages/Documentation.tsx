@@ -1,10 +1,9 @@
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Home, FileText, Book } from "lucide-react";
+import { Home, FileText, Book, Download } from "lucide-react";
 import { getTechnicalDocumentation } from '@/utils/documentation';
 import { getUserManual } from '@/utils/userManual';
 
@@ -13,6 +12,22 @@ const Documentation = () => {
   
   const techDoc = getTechnicalDocumentation();
   const userManual = getUserManual();
+
+  const downloadDocument = (type: 'technique' | 'manuel') => {
+    const content = type === 'technique' 
+      ? techDoc.sections.map(section => `## ${section.title}\n\n${section.content}`).join('\n\n')
+      : userManual.sections.map(section => `## ${section.title}\n\n${section.content}`).join('\n\n');
+    
+    const blob = new Blob([content], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `NetVision_${type === 'technique' ? 'DocumentationTechnique' : 'ManuelUtilisateur'}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const renderMarkdown = (content: string) => {
     return (
@@ -60,7 +75,17 @@ const Documentation = () => {
           
           <div className="glass-card p-6">
             <TabsContent value="manuel" className="space-y-8">
-              <h1 className="text-2xl font-bold mb-6">{userManual.title}</h1>
+              <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-bold mb-6">{userManual.title}</h1>
+                <Button 
+                  variant="outline" 
+                  onClick={() => downloadDocument('manuel')}
+                  className="flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  Télécharger
+                </Button>
+              </div>
               
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div className="md:col-span-1 space-y-2">
@@ -89,7 +114,17 @@ const Documentation = () => {
             </TabsContent>
             
             <TabsContent value="technique" className="space-y-8">
-              <h1 className="text-2xl font-bold mb-6">{techDoc.title}</h1>
+              <div className="flex justify-between items-center">
+                <h1 className="text-2xl font-bold mb-6">{techDoc.title}</h1>
+                <Button 
+                  variant="outline" 
+                  onClick={() => downloadDocument('technique')}
+                  className="flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  Télécharger
+                </Button>
+              </div>
               
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                 <div className="md:col-span-1 space-y-2">
