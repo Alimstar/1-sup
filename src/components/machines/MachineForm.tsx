@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
@@ -6,12 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Check, X, InfoIcon, Wifi, Server, Shield, Laptop } from "lucide-react";
-import { Machine } from '@/utils/mockMachines';
+import { Machine } from '@/db/types';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { v4 as uuidv4 } from 'uuid';
 
 interface MachineFormProps {
   onSubmit: (machine: Machine) => void;
@@ -19,26 +19,25 @@ interface MachineFormProps {
   editingMachine?: Machine;
 }
 
-// Schéma de validation Zod
 const machineFormSchema = z.object({
-  name: z.string().min(2, { message: "Le nom doit contenir au moins 2 caractères" }),
+  name: z.string().min(2, { message: "The name must contain at least 2 characters" }),
   ip: z.string().refine(
     (ip) => {
       const ipPattern = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
       if (!ipPattern.test(ip)) return false;
       return ip.split('.').map(Number).every(octet => octet >= 0 && octet <= 255);
     },
-    { message: "Veuillez entrer une adresse IP valide (format: x.x.x.x)" }
+    { message: "Please enter a valid IP address (format: x.x.x.x)" }
   ),
   type: z.enum(["server", "network", "endpoint", "security"]),
-  location: z.string().min(2, { message: "L'emplacement doit contenir au moins 2 caractères" }),
+  location: z.string().min(2, { message: "The location must contain at least 2 characters" }),
   supervised: z.boolean(),
   macAddress: z.string().optional().refine(
     (mac) => {
-      if (!mac) return true; // Optionnel
+      if (!mac) return true;
       return /^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$/.test(mac);
     },
-    { message: "Adresse MAC invalide (format: XX:XX:XX:XX:XX:XX)" }
+    { message: "Invalid MAC address (format: XX:XX:XX:XX:XX:XX)" }
   ),
   snmpCommunity: z.string().optional(),
   snmpVersion: z.enum(["1", "2c", "3"]).optional(),
@@ -82,7 +81,6 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
     defaultValues: getInitialFormValues(),
   });
 
-  // Fonction d'aide pour détecter les conflits potentiels d'adresse IP
   const checkIPConflicts = (ip: string) => {
     const privateRanges = [
       { start: '10.0.0.0', end: '10.255.255.255' },
@@ -90,19 +88,16 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
       { start: '192.168.0.0', end: '192.168.255.255' }
     ];
     
-    // Convertir une IP en entier pour comparaison
     const ipToInt = (ip: string) => {
       const octets = ip.split('.').map(Number);
       return (octets[0] << 24) + (octets[1] << 16) + (octets[2] << 8) + octets[3];
     };
     
-    // Vérifier si l'IP est dans une plage
     const isInRange = (ip: string, start: string, end: string) => {
       const ipInt = ipToInt(ip);
       return ipInt >= ipToInt(start) && ipInt <= ipToInt(end);
     };
     
-    // Retourner true si l'IP est dans une plage privée
     return privateRanges.some(range => isInRange(ip, range.start, range.end));
   };
   
@@ -118,29 +113,36 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
 
   const getTypeDescription = (type: string) => {
     switch (type) {
-      case 'server': return "Utilisé pour superviser des serveurs d'application, web, bases de données, etc.";
-      case 'network': return "Pour les routeurs, switches, points d'accès, etc.";
-      case 'endpoint': return "Pour les postes de travail, ordinateurs portables, etc.";
-      case 'security': return "Pour les firewalls, VPN, IDS/IPS, etc.";
+      case 'server': return "Used for supervising application servers, web servers, databases, etc.";
+      case 'network': return "For routers, switches, access points, etc.";
+      case 'endpoint': return "For workstations, laptops, etc.";
+      case 'security': return "For firewalls, VPNs, IDS/IPS, etc.";
       default: return "";
     }
   };
 
   const handleSubmitForm = (data: MachineFormValues) => {
-    // Tout est valide, soumettre le formulaire
     const submittedMachine: Machine = {
-      id: editingMachine?.id || '',
-      addedDate: editingMachine?.addedDate || new Date(),
+      id: editingMachine?.id || uuidv4(),
+      name: data.name,
+      ip: data.ip,
+      type: data.type,
+      location: data.location,
+      supervised: data.supervised,
       addedBy: editingMachine?.addedBy || 'admin1',
-      ...data
+      addedDate: editingMachine?.addedDate || new Date(),
+      
+      macAddress: data.macAddress || undefined,
+      snmpCommunity: data.snmpCommunity || undefined,
+      snmpVersion: data.snmpVersion || undefined,
+      description: data.description || undefined
     };
     
     onSubmit(submittedMachine);
     
-    // Notification de succès
     toast({
-      title: editingMachine ? "Équipement mis à jour" : "Équipement ajouté",
-      description: `L'équipement ${data.name} a été ${editingMachine ? 'mis à jour' : 'ajouté'} avec succès.`,
+      title: editingMachine ? "Equipment Updated" : "Equipment Added",
+      description: `The equipment ${data.name} has been ${editingMachine ? 'updated' : 'added'} successfully.`,
       variant: "default"
     });
   };
@@ -151,8 +153,8 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
     <TooltipProvider>
       <div className="p-4 border-b bg-blue-50">
         <h4 className="font-medium mb-4">
-          {editingMachine ? 'Modifier l\'équipement' : 'Ajouter un nouvel équipement'}
-          <span className="text-sm text-gray-500 ml-2">Configurez les paramètres pour la supervision</span>
+          {editingMachine ? 'Modify the equipment' : 'Add a new equipment'}
+          <span className="text-sm text-gray-500 ml-2">Configure the settings for supervision</span>
         </h4>
         
         <Form {...form}>
@@ -163,15 +165,15 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                 name="name"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel>Nom de l'équipement</FormLabel>
+                    <FormLabel>Name of the equipment</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder="ex: Routeur-Principal"
+                        placeholder="ex: Router-Principal"
                       />
                     </FormControl>
                     <FormMessage />
-                    <p className="text-xs text-gray-500">Nom unique pour identifier l'équipement dans NetVision</p>
+                    <p className="text-xs text-gray-500">Unique name to identify the equipment in NetVision</p>
                   </FormItem>
                 )}
               />
@@ -182,19 +184,19 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                 render={({ field }) => (
                   <FormItem className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <FormLabel>Adresse IP</FormLabel>
+                      <FormLabel>IP Address</FormLabel>
                       {field.value && /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.test(field.value) && (
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <div className={`text-xs px-2 py-0.5 rounded ${ipIsPrivate ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}`}>
                               <InfoIcon className="h-3 w-3 inline mr-1" />
-                              {ipIsPrivate ? "IP privée" : "IP publique"}
+                              {ipIsPrivate ? "Private IP" : "Public IP"}
                             </div>
                           </TooltipTrigger>
                           <TooltipContent>
                             {ipIsPrivate 
-                              ? "Cette adresse est dans une plage IP privée, adaptée pour un réseau local." 
-                              : "Cette adresse semble être une IP publique. Assurez-vous que c'est intentionnel."}
+                              ? "This IP is in a private IP range, suitable for a local network." 
+                              : "This IP seems to be a public IP. Ensure it is intentional."}
                           </TooltipContent>
                         </Tooltip>
                       )}
@@ -215,14 +217,14 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                 name="type"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel>Type d'équipement</FormLabel>
+                    <FormLabel>Equipment Type</FormLabel>
                     <Select 
                       value={field.value} 
                       onValueChange={field.onChange}
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner un type" />
+                          <SelectValue placeholder="Select a type" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -235,7 +237,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                         <SelectItem value="network">
                           <div className="flex items-center gap-2">
                             <Wifi className="h-4 w-4" />
-                            <span>Équipement réseau</span>
+                            <span>Network Equipment</span>
                           </div>
                         </SelectItem>
                         <SelectItem value="endpoint">
@@ -247,7 +249,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                         <SelectItem value="security">
                           <div className="flex items-center gap-2">
                             <Shield className="h-4 w-4" />
-                            <span>Équipement de sécurité</span>
+                            <span>Security Equipment</span>
                           </div>
                         </SelectItem>
                       </SelectContent>
@@ -262,15 +264,15 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                 name="location"
                 render={({ field }) => (
                   <FormItem className="space-y-2">
-                    <FormLabel>Emplacement</FormLabel>
+                    <FormLabel>Location</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder="ex: Salle serveur"
+                        placeholder="ex: Server Room"
                       />
                     </FormControl>
                     <FormMessage />
-                    <p className="text-xs text-gray-500">Indiquez l'emplacement physique pour faciliter les interventions.</p>
+                    <p className="text-xs text-gray-500">Indicate the physical location for easier interventions.</p>
                   </FormItem>
                 )}
               />
@@ -287,18 +289,18 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="État de supervision" />
+                          <SelectValue placeholder="Supervision Status" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="true">Activée</SelectItem>
-                        <SelectItem value="false">Désactivée</SelectItem>
+                        <SelectItem value="true">Activated</SelectItem>
+                        <SelectItem value="false">Deactivated</SelectItem>
                       </SelectContent>
                     </Select>
                     <p className="text-xs text-gray-500">
                       {field.value 
-                        ? "NetVision collectera activement des données sur cet équipement." 
-                        : "Cet équipement sera enregistré mais pas supervisé."}
+                        ? "NetVision will actively collect data on this equipment." 
+                        : "This equipment will be registered but not supervised."}
                     </p>
                   </FormItem>
                 )}
@@ -309,15 +311,15 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                 name="description"
                 render={({ field }) => (
                   <FormItem className="space-y-2 md:col-span-2">
-                    <FormLabel>Description (optionnelle)</FormLabel>
+                    <FormLabel>Description (optional)</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder="ex: Routeur principal connectant le réseau local à Internet"
+                        placeholder="ex: Main router connecting the local network to the Internet"
                       />
                     </FormControl>
                     <FormMessage />
-                    <p className="text-xs text-gray-500">Ajoutez des notes ou descriptions pour documenter cet équipement</p>
+                    <p className="text-xs text-gray-500">Add notes or descriptions to document this equipment</p>
                   </FormItem>
                 )}
               />
@@ -330,7 +332,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                 onClick={() => setShowAdvanced(!showAdvanced)}
                 className="text-sm mb-3"
               >
-                {showAdvanced ? "Masquer les paramètres avancés" : "Afficher les paramètres avancés"}
+                {showAdvanced ? "Hide advanced settings" : "Show advanced settings"}
               </Button>
 
               {showAdvanced && (
@@ -340,7 +342,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                     name="macAddress"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel>Adresse MAC (optionnelle)</FormLabel>
+                        <FormLabel>MAC Address (optional)</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
@@ -358,7 +360,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                     name="snmpCommunity"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel>Communauté SNMP</FormLabel>
+                        <FormLabel>SNMP Community</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
@@ -366,7 +368,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                           />
                         </FormControl>
                         <FormMessage />
-                        <p className="text-xs text-gray-500">Communauté SNMP pour l'accès en lecture</p>
+                        <p className="text-xs text-gray-500">SNMP community for read access</p>
                       </FormItem>
                     )}
                   />
@@ -376,14 +378,14 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                     name="snmpVersion"
                     render={({ field }) => (
                       <FormItem className="space-y-2">
-                        <FormLabel>Version SNMP</FormLabel>
+                        <FormLabel>SNMP Version</FormLabel>
                         <Select 
                           value={field.value || "2c"} 
                           onValueChange={field.onChange}
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Version SNMP" />
+                              <SelectValue placeholder="SNMP Version" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -393,7 +395,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-gray-500">
-                          Version du protocole SNMP utilisée pour la supervision
+                          SNMP protocol version used for supervision
                         </p>
                       </FormItem>
                     )}
@@ -405,11 +407,11 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={onCancel} className="flex items-center gap-1">
                 <X className="h-4 w-4" />
-                Annuler
+                Cancel
               </Button>
               <Button type="submit" className="flex items-center gap-1">
                 <Check className="h-4 w-4" />
-                {editingMachine ? 'Enregistrer' : 'Ajouter'}
+                {editingMachine ? 'Save' : 'Add'}
               </Button>
             </div>
           </form>
