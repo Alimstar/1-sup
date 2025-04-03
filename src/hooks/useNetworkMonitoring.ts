@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { Machine } from '@/utils/mockMachines';
+import { Machine } from '@/db/types';
 
 interface NetworkMonitoringStatus {
   isActive: boolean;

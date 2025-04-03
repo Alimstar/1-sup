@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useState } from "react";
 import PrivateRoute from "./components/PrivateRoute";
 import Index from "./pages/Index";
 import UserManagement from "./pages/UserManagement";
@@ -13,55 +14,57 @@ import Profile from "./pages/Profile";
 import Documentation from "./pages/Documentation";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const App = () => {
+  const [queryClient] = useState(() => new QueryClient());
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          {/* Route publique de connexion */}
-          <Route path="/login" element={<Login />} />
-          
-          {/* Routes protégées nécessitant une authentification */}
-          <Route path="/" element={
-            <PrivateRoute>
-              <Index />
-            </PrivateRoute>
-          } />
-          
-          <Route path="/gestion" element={
-            <PrivateRoute requireAdmin={true}>
-              <UserManagement />
-            </PrivateRoute>
-          } />
-          
-          <Route path="/statistiques" element={
-            <PrivateRoute>
-              <Statistics />
-            </PrivateRoute>
-          } />
-          
-          <Route path="/profile" element={
-            <PrivateRoute>
-              <Profile />
-            </PrivateRoute>
-          } />
-          
-          <Route path="/documentation" element={
-            <PrivateRoute>
-              <Documentation />
-            </PrivateRoute>
-          } />
-          
-          {/* Redirection vers login pour les routes non définies */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            {/* Route publique de connexion */}
+            <Route path="/login" element={<Login />} />
+            
+            {/* Routes protégées nécessitant une authentification */}
+            <Route path="/" element={
+              <PrivateRoute>
+                <Index />
+              </PrivateRoute>
+            } />
+            
+            <Route path="/gestion" element={
+              <PrivateRoute requireAdmin={true}>
+                <UserManagement />
+              </PrivateRoute>
+            } />
+            
+            <Route path="/statistiques" element={
+              <PrivateRoute>
+                <Statistics />
+              </PrivateRoute>
+            } />
+            
+            <Route path="/profile" element={
+              <PrivateRoute>
+                <Profile />
+              </PrivateRoute>
+            } />
+            
+            <Route path="/documentation" element={
+              <PrivateRoute>
+                <Documentation />
+              </PrivateRoute>
+            } />
+            
+            {/* Redirection vers login pour les routes non définies */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
