@@ -4,13 +4,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Server, Edit, Trash2, Wifi, Laptop, Shield, Eye, EyeOff, Info } from "lucide-react";
 import { cn } from '@/lib/utils';
-import { Machine } from '@/utils/mockMachines';
+import { Machine } from '@/db/types';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import { Switch } from "@/components/ui/switch";
 
 interface MachineTableProps {
   machines: Machine[];
   onEdit: (machine: Machine) => void;
   onDelete: (id: string) => void;
+  onToggleSupervision?: (id: string, supervised: boolean) => void;
   monitoringStatuses?: Record<string, any>;
 }
 
@@ -34,7 +36,7 @@ const getTypeIcon = (type: string) => {
   }
 };
 
-export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }: MachineTableProps) => {
+export const MachineTable = ({ machines, onEdit, onDelete, onToggleSupervision, monitoringStatuses }: MachineTableProps) => {
   return (
     <TooltipProvider>
       <div className="p-2">
@@ -88,21 +90,37 @@ export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }:
                   </TableCell>
                   <TableCell>{machine.location}</TableCell>
                   <TableCell>
-                    <span className={cn(
-                      "px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 w-fit",
-                      machine.supervised 
-                        ? "bg-green-100 text-green-800" 
-                        : "bg-gray-100 text-gray-800"
-                    )}>
-                      {machine.supervised ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                      {machine.supervised ? "Activée" : "Désactivée"}
-                    </span>
-                    
-                    {machine.supervised && machine.snmpVersion && (
-                      <div className="text-xs text-gray-500 mt-1">
-                        SNMP v{machine.snmpVersion}
-                      </div>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {onToggleSupervision ? (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Switch 
+                              checked={machine.supervised} 
+                              onCheckedChange={(checked) => onToggleSupervision(machine.id, checked)}
+                            />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{machine.supervised ? "Désactiver la supervision" : "Activer la supervision"}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : (
+                        <span className={cn(
+                          "px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1 w-fit",
+                          machine.supervised 
+                            ? "bg-green-100 text-green-800" 
+                            : "bg-gray-100 text-gray-800"
+                        )}>
+                          {machine.supervised ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                          {machine.supervised ? "Activée" : "Désactivée"}
+                        </span>
+                      )}
+                      
+                      {machine.supervised && machine.snmpVersion && (
+                        <div className="text-xs text-gray-500 mt-1 ml-2">
+                          SNMP v{machine.snmpVersion}
+                        </div>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     {machine.supervised ? (

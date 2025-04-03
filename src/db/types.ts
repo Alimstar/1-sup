@@ -14,6 +14,10 @@ export interface Machine {
   supervised: boolean;
   addedBy: string;
   addedDate: Date;
+  macAddress?: string;
+  snmpCommunity?: string;
+  snmpVersion?: '1' | '2c' | '3';
+  description?: string;
 }
 
 export interface User {
