@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
@@ -6,6 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Home, FileText, Book, Download } from "lucide-react";
 import { getTechnicalDocumentation } from '@/utils/documentation';
 import { getUserManual } from '@/utils/userManual';
+import jsPDF from 'jspdf';
+import { saveAs } from 'file-saver';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel } from 'docx';
 
 const Documentation = () => {
   const [activeTab, setActiveTab] = useState('manuel');
@@ -13,20 +17,118 @@ const Documentation = () => {
   const techDoc = getTechnicalDocumentation();
   const userManual = getUserManual();
 
-  const downloadDocument = (type: 'technique' | 'manuel') => {
-    const content = type === 'technique' 
+  const generateMarkdownContent = (type: 'technique' | 'manuel') => {
+    return type === 'technique' 
       ? techDoc.sections.map(section => `## ${section.title}\n\n${section.content}`).join('\n\n')
       : userManual.sections.map(section => `## ${section.title}\n\n${section.content}`).join('\n\n');
-    
+  };
+
+  const downloadMarkdown = (type: 'technique' | 'manuel') => {
+    const content = generateMarkdownContent(type);
     const blob = new Blob([content], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `NetVision_${type === 'technique' ? 'DocumentationTechnique' : 'ManuelUtilisateur'}.md`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    saveAs(blob, `NetVision_${type === 'technique' ? 'DocumentationTechnique' : 'ManuelUtilisateur'}.md`);
+  };
+
+  const downloadPDF = (type: 'technique' | 'manuel') => {
+    const doc = new jsPDF();
+    const sections = type === 'technique' ? techDoc.sections : userManual.sections;
+    const title = type === 'technique' ? techDoc.title : userManual.title;
+    
+    // Add title
+    doc.setFontSize(16);
+    doc.text(title, 20, 20);
+    
+    let yPosition = 30;
+    
+    // Add content
+    doc.setFontSize(12);
+    sections.forEach(section => {
+      // Add section title
+      doc.setFontSize(14);
+      doc.text(section.title, 20, yPosition);
+      yPosition += 10;
+      
+      // Add section content
+      doc.setFontSize(10);
+      const contentLines = doc.splitTextToSize(
+        section.content.replace(/\n/g, ' ').replace(/##/g, '').replace(/###/g, ''), 
+        170
+      );
+      
+      // Check if new page is needed
+      if (yPosition + contentLines.length * 5 > 280) {
+        doc.addPage();
+        yPosition = 20;
+      }
+      
+      doc.text(contentLines, 20, yPosition);
+      yPosition += contentLines.length * 5 + 15;
+      
+      // Add new page for next section if needed
+      if (yPosition > 280) {
+        doc.addPage();
+        yPosition = 20;
+      }
+    });
+    
+    doc.save(`NetVision_${type === 'technique' ? 'DocumentationTechnique' : 'ManuelUtilisateur'}.pdf`);
+  };
+
+  const downloadWord = (type: 'technique' | 'manuel') => {
+    const sections = type === 'technique' ? techDoc.sections : userManual.sections;
+    const title = type === 'technique' ? techDoc.title : userManual.title;
+    
+    const doc = new Document({
+      sections: [
+        {
+          properties: {},
+          children: [
+            new Paragraph({
+              heading: HeadingLevel.TITLE,
+              children: [new TextRun(title)]
+            }),
+            ...sections.flatMap(section => [
+              new Paragraph({
+                heading: HeadingLevel.HEADING_2,
+                children: [new TextRun(section.title)],
+                spacing: { before: 400 }
+              }),
+              ...section.content
+                .replace(/##/g, '')
+                .replace(/###/g, '')
+                .split('\n')
+                .filter(paragraph => paragraph.trim() !== '')
+                .map(paragraph => 
+                  new Paragraph({
+                    children: [new TextRun(paragraph)],
+                    spacing: { before: 200 }
+                  })
+                )
+            ])
+          ]
+        }
+      ]
+    });
+    
+    Packer.toBlob(doc).then(blob => {
+      saveAs(blob, `NetVision_${type === 'technique' ? 'DocumentationTechnique' : 'ManuelUtilisateur'}.docx`);
+    });
+  };
+
+  const downloadDocument = (type: 'technique' | 'manuel', format: 'markdown' | 'pdf' | 'word') => {
+    switch (format) {
+      case 'markdown':
+        downloadMarkdown(type);
+        break;
+      case 'pdf':
+        downloadPDF(type);
+        break;
+      case 'word':
+        downloadWord(type);
+        break;
+      default:
+        downloadMarkdown(type);
+    }
   };
 
   const renderMarkdown = (content: string) => {
@@ -77,14 +179,32 @@ const Documentation = () => {
             <TabsContent value="manuel" className="space-y-8">
               <div className="flex justify-between items-center">
                 <h1 className="text-2xl font-bold mb-6">{userManual.title}</h1>
-                <Button 
-                  variant="outline" 
-                  onClick={() => downloadDocument('manuel')}
-                  className="flex items-center gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Télécharger
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => downloadDocument('manuel', 'markdown')}
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    Markdown
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => downloadDocument('manuel', 'pdf')}
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    PDF
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => downloadDocument('manuel', 'word')}
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    Word
+                  </Button>
+                </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -116,14 +236,32 @@ const Documentation = () => {
             <TabsContent value="technique" className="space-y-8">
               <div className="flex justify-between items-center">
                 <h1 className="text-2xl font-bold mb-6">{techDoc.title}</h1>
-                <Button 
-                  variant="outline" 
-                  onClick={() => downloadDocument('technique')}
-                  className="flex items-center gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Télécharger
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => downloadDocument('technique', 'markdown')}
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    Markdown
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => downloadDocument('technique', 'pdf')}
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    PDF
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => downloadDocument('technique', 'word')}
+                    className="flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    Word
+                  </Button>
+                </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
