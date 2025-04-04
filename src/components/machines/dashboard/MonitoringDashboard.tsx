@@ -33,28 +33,37 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   onToggleSupervision
 }) => {
   return (
-    <>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <MonitoringStatus 
-          monitoringStatus={monitoringStatus} 
-          onSetPollingInterval={onSetPollingInterval}
-        />
-        <DeviceStats allMachines={allMachines} deviceStatuses={deviceStatuses} />
-        <MonitoringControls 
-          isActive={monitoringStatus.isActive}
-          onStartMonitoring={onStartMonitoring}
-          onStopMonitoring={onStopMonitoring}
-          onPollNow={onPollNow}
-        />
+    <div className="space-y-6">
+      <div className="rounded-md border">
+        <div className="bg-muted/50 p-4 border-b">
+          <h3 className="text-lg font-medium">Tableau de supervision</h3>
+          <p className="text-sm text-muted-foreground">Statut du réseau et des équipements supervisés</p>
+        </div>
+        
+        <div className="p-4 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <MonitoringStatus 
+              monitoringStatus={monitoringStatus} 
+              onSetPollingInterval={onSetPollingInterval}
+            />
+            <DeviceStats allMachines={allMachines} deviceStatuses={deviceStatuses} />
+            <MonitoringControls 
+              isActive={monitoringStatus.isActive}
+              onStartMonitoring={onStartMonitoring}
+              onStopMonitoring={onStopMonitoring}
+              onPollNow={onPollNow}
+            />
+          </div>
+          
+          <MachineTable
+            machines={allMachines.filter(m => m.supervised)}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            onToggleSupervision={onToggleSupervision}
+            monitoringStatuses={deviceStatuses}
+          />
+        </div>
       </div>
-      
-      <MachineTable
-        machines={allMachines.filter(m => m.supervised)}
-        onEdit={onEdit}
-        onDelete={onDelete}
-        onToggleSupervision={onToggleSupervision}
-        monitoringStatuses={deviceStatuses}
-      />
-    </>
+    </div>
   );
 };
