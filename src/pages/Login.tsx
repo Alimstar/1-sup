@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
@@ -13,7 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const { getUserByEmail } = useUsers();
-  const { login, authenticate } = useAuth();
+  const { login } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -33,8 +34,11 @@ const Login = () => {
         return;
       }
 
+      // Rechercher l'utilisateur par email
+      const user = getUserByEmail(email);
+
       // Vérifier si l'utilisateur existe et si le mot de passe correspond
-      if (!authenticate(email, password)) {
+      if (!user || user.password !== password) {
         toast({
           title: "Connexion échouée",
           description: "Email ou mot de passe incorrect",
@@ -44,11 +48,8 @@ const Login = () => {
         return;
       }
 
-      // Rechercher l'utilisateur par email
-      const user = getUserByEmail(email);
-
       // Vérifier si l'utilisateur est actif
-      if (user && user.isActive === false) {
+      if (user.isActive === false) {
         toast({
           title: "Compte inactif",
           description: "Votre compte a été désactivé. Veuillez contacter un administrateur.",
@@ -58,24 +59,22 @@ const Login = () => {
         return;
       }
 
-      // Connexion réussie
-      if (user) {
-        login({
-          id: user.id,
-          fullName: user.fullName,
-          email: user.email,
-          role: user.role
-        });
+      // Utiliser la fonction login du hook useAuth
+      login({
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role
+      });
 
-        // Afficher un message de succès
-        toast({
-          title: "Connexion réussie",
-          description: `Bienvenue, ${user.fullName}!`
-        });
+      // Afficher un message de succès
+      toast({
+        title: "Connexion réussie",
+        description: `Bienvenue, ${user.fullName}!`
+      });
 
-        // Rediriger vers la page d'accueil
-        navigate('/');
-      }
+      // Rediriger vers la page d'accueil
+      navigate('/');
     } catch (error) {
       console.error('Erreur de connexion:', error);
       toast({

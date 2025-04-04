@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import LocalStorageDB from '@/db/localStorageDB';
 
 interface AuthUser {
   id: string;
@@ -14,7 +13,6 @@ export const useAuth = () => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const db = LocalStorageDB.getInstance();
 
   useEffect(() => {
     const checkAuth = () => {
@@ -45,11 +43,6 @@ export const useAuth = () => {
     navigate('/login');
   };
 
-  const authenticate = (email: string, password: string): boolean => {
-    const user = db.getUserByEmail(email);
-    return user ? user.password === password : false;
-  };
-
   const isAuthenticated = (): boolean => {
     return user !== null;
   };
@@ -67,7 +60,6 @@ export const useAuth = () => {
     loading,
     login,
     logout,
-    authenticate,
     isAuthenticated,
     isAdmin,
     isSupervisor
