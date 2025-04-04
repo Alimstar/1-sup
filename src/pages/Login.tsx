@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { useUsers } from '@/hooks/useUsers';
@@ -7,16 +7,22 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { LockKeyhole, Mail, Shield } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const { getUserByEmail } = useUsers();
-  const { login } = useAuth();
+  const { login, authenticate, rememberMe: savedRememberMe } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setRememberMe(savedRememberMe);
+  }, [savedRememberMe]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,11 +40,8 @@ const Login = () => {
         return;
       }
 
-      // Rechercher l'utilisateur par email
-      const user = getUserByEmail(email);
-
       // Vérifier si l'utilisateur existe et si le mot de passe correspond
-      if (!user || user.password !== password) {
+      if (!authenticate(email, password)) {
         toast({
           title: "Connexion échouée",
           description: "Email ou mot de passe incorrect",
@@ -48,8 +51,11 @@ const Login = () => {
         return;
       }
 
+      // Rechercher l'utilisateur par email
+      const user = getUserByEmail(email);
+
       // Vérifier si l'utilisateur est actif
-      if (user.isActive === false) {
+      if (user && user.isActive === false) {
         toast({
           title: "Compte inactif",
           description: "Votre compte a été désactivé. Veuillez contacter un administrateur.",
@@ -59,22 +65,24 @@ const Login = () => {
         return;
       }
 
-      // Utiliser la fonction login du hook useAuth
-      login({
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-        role: user.role
-      });
+      // Connexion réussie
+      if (user) {
+        login({
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          role: user.role
+        }, rememberMe);
 
-      // Afficher un message de succès
-      toast({
-        title: "Connexion réussie",
-        description: `Bienvenue, ${user.fullName}!`
-      });
+        // Afficher un message de succès
+        toast({
+          title: "Connexion réussie",
+          description: `Bienvenue, ${user.fullName}!`
+        });
 
-      // Rediriger vers la page d'accueil
-      navigate('/');
+        // Rediriger vers la page d'accueil
+        navigate('/');
+      }
     } catch (error) {
       console.error('Erreur de connexion:', error);
       toast({
@@ -130,6 +138,17 @@ const Login = () => {
                   disabled={loading}
                 />
               </div>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Checkbox 
+                id="rememberMe" 
+                checked={rememberMe} 
+                onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+              />
+              <Label htmlFor="rememberMe" className="text-sm cursor-pointer">
+                Se souvenir de moi
+              </Label>
             </div>
             
             <Button type="submit" className="w-full" disabled={loading}>
