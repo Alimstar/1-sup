@@ -67,8 +67,12 @@ export const DeviceStatusList: React.FC<DeviceStatusListProps> = ({
                 <TableCell>
                   {device.metrics.cpuLoad !== undefined ? 
                     <Badge 
-                      variant={device.metrics.cpuLoad > 80 ? "destructive" : 
-                        device.metrics.cpuLoad > 50 ? "warning" : "success"}
+                      variant={device.metrics.cpuLoad > 80 ? "destructive" : "outline"}
+                      className={device.metrics.cpuLoad > 50 && device.metrics.cpuLoad <= 80 
+                        ? "bg-amber-500 hover:bg-amber-600" 
+                        : device.metrics.cpuLoad <= 50 
+                          ? "bg-green-500 hover:bg-green-600" 
+                          : ""}
                     >
                       {Math.round(device.metrics.cpuLoad)}%
                     </Badge> : 
@@ -78,8 +82,12 @@ export const DeviceStatusList: React.FC<DeviceStatusListProps> = ({
                 <TableCell>
                   {device.metrics.memoryUsage !== undefined ? 
                     <Badge 
-                      variant={device.metrics.memoryUsage > 80 ? "destructive" : 
-                        device.metrics.memoryUsage > 50 ? "warning" : "success"}
+                      variant={device.metrics.memoryUsage > 80 ? "destructive" : "outline"}
+                      className={device.metrics.memoryUsage > 50 && device.metrics.memoryUsage <= 80 
+                        ? "bg-amber-500 hover:bg-amber-600" 
+                        : device.metrics.memoryUsage <= 50 
+                          ? "bg-green-500 hover:bg-green-600" 
+                          : ""}
                     >
                       {Math.round(device.metrics.memoryUsage)}%
                     </Badge> : 

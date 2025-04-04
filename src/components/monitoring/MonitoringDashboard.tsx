@@ -87,7 +87,10 @@ export const MonitoringDashboard: React.FC = () => {
       <CardContent>
         <div className="flex justify-between items-center mb-4">
           <div className="flex gap-2">
-            <Badge variant={monitoringStatus.isActive ? "success" : "outline"}>
+            <Badge 
+              variant="outline" 
+              className={monitoringStatus.isActive ? "bg-green-500 hover:bg-green-600 text-white" : ""}
+            >
               {monitoringStatus.isActive ? "Actif" : "Inactif"}
             </Badge>
             
@@ -97,7 +100,10 @@ export const MonitoringDashboard: React.FC = () => {
             
             {deviceStatusList.length > 0 && (
               <>
-                <Badge variant="success">
+                <Badge 
+                  variant="outline"
+                  className="bg-green-500 hover:bg-green-600 text-white"
+                >
                   {reachableCount} joignables
                 </Badge>
                 

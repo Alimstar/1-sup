@@ -6,7 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { MonitoredDeviceStatus } from '@/hooks/useNetworkMonitoring';
 import { Machine } from '@/utils/mockMachines';
-import { ChevronLeft, Clock, HardDrive, AlertTriangle, Cpu, Memory, Thermometer, Network } from "lucide-react";
+import { 
+  ChevronLeft, 
+  Clock, 
+  HardDrive, 
+  AlertTriangle, 
+  Cpu, 
+  Database, 
+  Thermometer, 
+  Network 
+} from "lucide-react";
 
 interface DeviceMetricsDetailProps {
   device: MonitoredDeviceStatus;
@@ -56,7 +65,7 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
           <h3 className="text-lg font-medium">{machine.name}</h3>
           <Badge variant="outline">{machine.type}</Badge>
           {device.isReachable ? (
-            <Badge variant="success">En ligne</Badge>
+            <Badge className="bg-green-500 hover:bg-green-600">En ligne</Badge>
           ) : (
             <Badge variant="destructive">Hors ligne</Badge>
           )}
@@ -150,7 +159,8 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
                 </div>
                 <Badge 
                   variant={device.metrics.cpuLoad && device.metrics.cpuLoad > 80 ? "destructive" : 
-                    device.metrics.cpuLoad && device.metrics.cpuLoad > 50 ? "warning" : "outline"}
+                    device.metrics.cpuLoad && device.metrics.cpuLoad > 50 ? "outline" : "outline"}
+                  className={device.metrics.cpuLoad && device.metrics.cpuLoad > 50 && device.metrics.cpuLoad <= 80 ? "bg-amber-500 hover:bg-amber-600" : ""}
                 >
                   {device.metrics.cpuLoad !== undefined ? `${Math.round(device.metrics.cpuLoad)}%` : '-'}
                 </Badge>
@@ -160,7 +170,10 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
                 <Progress 
                   value={device.metrics.cpuLoad} 
                   className="h-2"
-                  indicatorClassName={getColorForValue(device.metrics.cpuLoad)}
+                  // Using inline style instead of indicatorClassName
+                  style={{
+                    ["--progress-indicator-color" as any]: getColorForValue(device.metrics.cpuLoad)
+                  }}
                 />
               ) : (
                 <div className="h-2 bg-gray-100 rounded"></div>
@@ -172,12 +185,13 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center">
-                  <Memory className="h-4 w-4 mr-2 text-purple-500" />
+                  <Database className="h-4 w-4 mr-2 text-purple-500" />
                   <h5 className="font-medium">Mémoire</h5>
                 </div>
                 <Badge 
                   variant={device.metrics.memoryUsage && device.metrics.memoryUsage > 80 ? "destructive" : 
-                    device.metrics.memoryUsage && device.metrics.memoryUsage > 50 ? "warning" : "outline"}
+                    device.metrics.memoryUsage && device.metrics.memoryUsage > 50 ? "outline" : "outline"}
+                  className={device.metrics.memoryUsage && device.metrics.memoryUsage > 50 && device.metrics.memoryUsage <= 80 ? "bg-amber-500 hover:bg-amber-600" : ""}
                 >
                   {device.metrics.memoryUsage !== undefined ? `${Math.round(device.metrics.memoryUsage)}%` : '-'}
                 </Badge>
@@ -187,7 +201,10 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
                 <Progress 
                   value={device.metrics.memoryUsage} 
                   className="h-2"
-                  indicatorClassName={getColorForValue(device.metrics.memoryUsage)}
+                  // Using inline style instead of indicatorClassName
+                  style={{
+                    ["--progress-indicator-color" as any]: getColorForValue(device.metrics.memoryUsage)
+                  }}
                 />
               ) : (
                 <div className="h-2 bg-gray-100 rounded"></div>
@@ -204,7 +221,8 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
                 </div>
                 <Badge 
                   variant={device.metrics.diskUsage && device.metrics.diskUsage > 80 ? "destructive" : 
-                    device.metrics.diskUsage && device.metrics.diskUsage > 50 ? "warning" : "outline"}
+                    device.metrics.diskUsage && device.metrics.diskUsage > 50 ? "outline" : "outline"}
+                  className={device.metrics.diskUsage && device.metrics.diskUsage > 50 && device.metrics.diskUsage <= 80 ? "bg-amber-500 hover:bg-amber-600" : ""}
                 >
                   {device.metrics.diskUsage !== undefined ? `${Math.round(device.metrics.diskUsage)}%` : '-'}
                 </Badge>
@@ -214,7 +232,10 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
                 <Progress 
                   value={device.metrics.diskUsage} 
                   className="h-2"
-                  indicatorClassName={getColorForValue(device.metrics.diskUsage)}
+                  // Using inline style instead of indicatorClassName
+                  style={{
+                    ["--progress-indicator-color" as any]: getColorForValue(device.metrics.diskUsage)
+                  }}
                 />
               ) : (
                 <div className="h-2 bg-gray-100 rounded"></div>
