@@ -2,19 +2,11 @@
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
-import { Check, X } from "lucide-react";
-import { Machine } from '@/db/types';
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { v4 as uuidv4 } from 'uuid';
-import { MachineTypeSelect } from './form/MachineTypeSelect';
-import { SupervisionToggle } from './form/SupervisionToggle';
-import { AdvancedSettings } from './form/AdvancedSettings';
-import { IPAddressField } from './form/IPAddressField';
-import { machineFormSchema, MachineFormValues, emptyMachine } from './form/types';
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Check, X } from "lucide-react";
+import { Machine } from '@/utils/mockMachines';
 
 interface MachineFormProps {
   onSubmit: (machine: Machine) => void;
@@ -22,172 +14,146 @@ interface MachineFormProps {
   editingMachine?: Machine;
 }
 
+const emptyMachine: Machine = {
+  id: '',
+  name: '',
+  ip: '',
+  type: 'server',
+  location: '',
+  supervised: true,
+  addedBy: 'admin1',
+  addedDate: new Date(),
+};
+
 export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormProps) => {
+  const [formData, setFormData] = useState<Machine>(editingMachine || emptyMachine);
   const { toast } = useToast();
-  const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const getInitialFormValues = (): MachineFormValues => {
-    const machine = editingMachine || emptyMachine;
-    return {
-      name: machine.name,
-      ip: machine.ip,
-      type: machine.type,
-      location: machine.location,
-      supervised: machine.supervised,
-      macAddress: machine.macAddress || '',
-      snmpCommunity: machine.snmpCommunity || 'public',
-      snmpVersion: machine.snmpVersion || '2c',
-      description: machine.description || '',
-    };
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({...prev, [name]: value}));
   };
 
-  const form = useForm<MachineFormValues>({
-    resolver: zodResolver(machineFormSchema),
-    defaultValues: getInitialFormValues(),
-  });
-
-  const checkIPConflicts = (ip: string) => {
-    const privateRanges = [
-      { start: '10.0.0.0', end: '10.255.255.255' },
-      { start: '172.16.0.0', end: '172.31.255.255' },
-      { start: '192.168.0.0', end: '192.168.255.255' }
-    ];
-    
-    const ipToInt = (ip: string) => {
-      const octets = ip.split('.').map(Number);
-      return (octets[0] << 24) + (octets[1] << 16) + (octets[2] << 8) + octets[3];
-    };
-    
-    const isInRange = (ip: string, start: string, end: string) => {
-      const ipInt = ipToInt(ip);
-      return ipInt >= ipToInt(start) && ipInt <= ipToInt(end);
-    };
-    
-    return privateRanges.some(range => isInRange(ip, range.start, range.end));
+  const handleSelectChange = (name: string, value: string) => {
+    if (name === 'supervised') {
+      setFormData(prev => ({...prev, [name]: value === "true"}));
+    } else {
+      setFormData(prev => ({...prev, [name]: value}));
+    }
   };
 
-  const handleSubmitForm = (data: MachineFormValues) => {
-    const submittedMachine: Machine = {
-      id: editingMachine?.id || uuidv4(),
-      name: data.name,
-      ip: data.ip,
-      type: data.type,
-      location: data.location,
-      supervised: data.supervised,
-      addedBy: editingMachine?.addedBy || 'admin1',
-      addedDate: editingMachine?.addedDate || new Date(),
-      macAddress: data.macAddress || undefined,
-      snmpCommunity: data.snmpCommunity || undefined,
-      snmpVersion: data.snmpVersion || undefined,
-      description: data.description || undefined
-    };
-    
-    onSubmit(submittedMachine);
-    
-    toast({
-      title: editingMachine ? "Equipment Updated" : "Equipment Added",
-      description: `The equipment ${data.name} has been ${editingMachine ? 'updated' : 'added'} successfully.`,
-      variant: "default"
-    });
+  const validateIPAddress = (ip: string) => {
+    const ipPattern = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+    if (!ipPattern.test(ip)) return false;
+    return ip.split('.').map(Number).every(octet => octet >= 0 && octet <= 255);
+  };
+
+  const handleSubmit = () => {
+    if (!formData.name || !formData.ip || !formData.location) {
+      toast({
+        title: "Validation Error",
+        description: "All fields are required",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!validateIPAddress(formData.ip)) {
+      toast({
+        title: "Invalid IP Address",
+        description: "Please enter a valid IP address (format: x.x.x.x)",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    onSubmit(formData);
   };
 
   return (
-    <TooltipProvider>
-      <div className="p-4 border-b bg-blue-50">
-        <h4 className="font-medium mb-4">
-          {editingMachine ? 'Modify the equipment' : 'Add a new equipment'}
-          <span className="text-sm text-gray-500 ml-2">Configure the settings for supervision</span>
-        </h4>
-        
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmitForm)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel>Name of the equipment</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="ex: Router-Principal"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                    <p className="text-xs text-gray-500">Unique name to identify the equipment in NetVision</p>
-                  </FormItem>
-                )}
-              />
+    <div className="p-4 border-b bg-blue-50">
+      <h4 className="font-medium mb-4">
+        {editingMachine ? 'Edit Machine' : 'Add New Machine'}
+      </h4>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Machine Name</Label>
+          <Input
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={handleInputChange}
+            placeholder="ex: Main-Server"
+          />
+        </div>
 
-              <IPAddressField form={form} checkIPConflicts={checkIPConflicts} />
-              <MachineTypeSelect form={form} />
+        <div className="space-y-2">
+          <Label htmlFor="ip">IP Address</Label>
+          <Input
+            id="ip"
+            name="ip"
+            value={formData.ip}
+            onChange={handleInputChange}
+            placeholder="ex: 192.168.1.10"
+          />
+        </div>
 
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="ex: Server Room"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                    <p className="text-xs text-gray-500">Indicate the physical location for easier interventions.</p>
-                  </FormItem>
-                )}
-              />
+        <div className="space-y-2">
+          <Label htmlFor="type">Type</Label>
+          <Select 
+            value={formData.type} 
+            onValueChange={(value) => handleSelectChange('type', value)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Select a type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="server">Server</SelectItem>
+              <SelectItem value="network">Network Equipment</SelectItem>
+              <SelectItem value="endpoint">Endpoint</SelectItem>
+              <SelectItem value="security">Security</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
 
-              <SupervisionToggle form={form} />
+        <div className="space-y-2">
+          <Label htmlFor="location">Location</Label>
+          <Input
+            id="location"
+            name="location"
+            value={formData.location}
+            onChange={handleInputChange}
+            placeholder="ex: Server Room"
+          />
+        </div>
 
-              <FormField
-                control={form.control}
-                name="description"
-                render={({ field }) => (
-                  <FormItem className="space-y-2 md:col-span-2">
-                    <FormLabel>Description (optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="ex: Main router connecting the local network to the Internet"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                    <p className="text-xs text-gray-500">Add notes or descriptions to document this equipment</p>
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="border-t pt-3">
-              <Button 
-                type="button" 
-                variant="ghost" 
-                onClick={() => setShowAdvanced(!showAdvanced)}
-                className="text-sm mb-3"
-              >
-                {showAdvanced ? "Hide advanced settings" : "Show advanced settings"}
-              </Button>
-
-              <AdvancedSettings form={form} showAdvanced={showAdvanced} />
-            </div>
-
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={onCancel} className="flex items-center gap-1">
-                <X className="h-4 w-4" />
-                Cancel
-              </Button>
-              <Button type="submit" className="flex items-center gap-1">
-                <Check className="h-4 w-4" />
-                {editingMachine ? 'Save' : 'Add'}
-              </Button>
-            </div>
-          </form>
-        </Form>
+        <div className="space-y-2">
+          <Label htmlFor="supervised">Supervision</Label>
+          <Select 
+            value={formData.supervised ? "true" : "false"} 
+            onValueChange={(value) => handleSelectChange('supervised', value)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Supervision Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="true">Enabled</SelectItem>
+              <SelectItem value="false">Disabled</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
-    </TooltipProvider>
+
+      <div className="flex justify-end gap-2">
+        <Button variant="outline" onClick={onCancel} className="flex items-center gap-1">
+          <X className="h-4 w-4" />
+          Cancel
+        </Button>
+        <Button onClick={handleSubmit} className="flex items-center gap-1">
+          <Check className="h-4 w-4" />
+          {editingMachine ? 'Save' : 'Add'}
+        </Button>
+      </div>
+    </div>
   );
 };

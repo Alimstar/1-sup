@@ -1,69 +1,14 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@/db/types';
 import { useUsers } from '@/hooks/useUsers';
-import { Shield, ShieldCheck, UserCog, Trash2, UserPlus, KeyRound } from 'lucide-react';
+import { Shield, ShieldCheck, UserCog, Trash2, UserPlus } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 const UserList = () => {
   const { users, updateUser, deleteUser } = useUsers();
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
-  const [userToPromote, setUserToPromote] = useState<string | null>(null);
-  const [otpValue, setOtpValue] = useState("");
-  const [showOtpDialog, setShowOtpDialog] = useState(false);
-  const [actionType, setActionType] = useState<'delete' | 'promote'>('delete');
   const { toast } = useToast();
-  
-  // Génération du code OTP
-  const generateOTP = (): string => {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-  };
-  
-  // Stockage du code OTP pour vérification
-  const [currentOTP, setCurrentOTP] = useState<string>("");
-  
-  const initiateOTPVerification = (type: 'delete' | 'promote', userId: string) => {
-    const generatedOTP = generateOTP();
-    setCurrentOTP(generatedOTP);
-    setActionType(type);
-    
-    if (type === 'delete') {
-      setUserToDelete(userId);
-    } else {
-      setUserToPromote(userId);
-    }
-    
-    setShowOtpDialog(true);
-    setOtpValue("");
-    
-    // En production, vous enverriez ce code par email ou SMS
-    console.log(`Votre code de vérification pour ${type}: ${generatedOTP}`);
-    toast({
-      title: "Code de vérification généré",
-      description: `Pour des raisons de démonstration, le code est: ${generatedOTP}`
-    });
-  };
-  
-  const verifyOTP = () => {
-    if (otpValue === currentOTP) {
-      if (actionType === 'delete' && userToDelete) {
-        handleDeleteConfirm();
-      } else if (actionType === 'promote' && userToPromote) {
-        handleToggleAdminConfirm();
-      }
-      setShowOtpDialog(false);
-    } else {
-      toast({
-        title: "Code incorrect",
-        description: "Le code de vérification est invalide",
-        variant: "destructive"
-      });
-    }
-  };
   
   const handleDeleteConfirm = () => {
     if (userToDelete) {
@@ -97,35 +42,6 @@ const UserList = () => {
     }
   };
   
-  const handleToggleAdminConfirm = () => {
-    if (userToPromote) {
-      const user = users.find(u => u.id === userToPromote);
-      if (user) {
-        const updatedUser: User = {
-          ...user,
-          role: user.role === 'admin' ? 'user' as const : 'admin' as const
-        };
-        
-        const success = updateUser(updatedUser);
-        
-        if (success) {
-          const newRole = user.role === 'admin' ? 'utilisateur' : 'administrateur';
-          toast({
-            title: "Rôle modifié",
-            description: `Utilisateur promu au rôle de ${newRole}`
-          });
-        } else {
-          toast({
-            title: "Modification échouée",
-            description: "Une erreur s'est produite lors de la modification du rôle",
-            variant: "destructive"
-          });
-        }
-      }
-      setUserToPromote(null);
-    }
-  };
-  
   const handleToggleAdmin = (userId: string) => {
     // Ne pas permettre de changer le rôle de l'administrateur principal
     if (userId === "admin1") {
@@ -137,8 +53,29 @@ const UserList = () => {
       return;
     }
     
-    // Demander la vérification OTP pour la promotion en admin
-    initiateOTPVerification('promote', userId);
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      const updatedUser: User = {
+        ...user,
+        role: user.role === 'admin' ? 'user' as const : 'admin' as const
+      };
+      
+      const success = updateUser(updatedUser);
+      
+      if (success) {
+        const newRole = user.role === 'admin' ? 'utilisateur' : 'administrateur';
+        toast({
+          title: "Rôle modifié",
+          description: `Utilisateur promu au rôle de ${newRole}`
+        });
+      } else {
+        toast({
+          title: "Modification échouée",
+          description: "Une erreur s'est produite lors de la modification du rôle",
+          variant: "destructive"
+        });
+      }
+    }
   };
   
   const getRoleIcon = (role: string) => {
@@ -190,7 +127,7 @@ const UserList = () => {
               </button>
               
               <button
-                onClick={() => initiateOTPVerification('delete', user.id)}
+                onClick={() => setUserToDelete(user.id)}
                 className="p-1.5 rounded-full hover:bg-red-50 transition-colors"
                 title="Supprimer l'utilisateur"
               >
@@ -207,7 +144,7 @@ const UserList = () => {
         )}
       </div>
 
-      <AlertDialog open={!!userToDelete && !showOtpDialog} onOpenChange={(open) => !open && setUserToDelete(null)}>
+      <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
@@ -223,40 +160,6 @@ const UserList = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      
-      <Dialog open={showOtpDialog} onOpenChange={setShowOtpDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Vérification de sécurité</DialogTitle>
-            <DialogDescription>
-              {actionType === 'delete' 
-                ? 'Veuillez entrer le code à 6 chiffres pour confirmer la suppression' 
-                : 'Veuillez entrer le code à 6 chiffres pour confirmer le changement de rôle'}
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="flex items-center justify-center py-4">
-            <div className="flex flex-col items-center gap-2">
-              <KeyRound className="h-10 w-10 text-blue-500 mb-2" />
-              <InputOTP maxLength={6} value={otpValue} onChange={setOtpValue}>
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
-          </div>
-          
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowOtpDialog(false)}>Annuler</Button>
-            <Button onClick={verifyOTP}>Vérifier</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

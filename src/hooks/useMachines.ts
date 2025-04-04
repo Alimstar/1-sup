@@ -18,12 +18,6 @@ export const useMachines = () => {
     };
     
     loadMachines();
-    
-    // Recharger les machines quand la base de données change
-    window.addEventListener('storage', loadMachines);
-    return () => {
-      window.removeEventListener('storage', loadMachines);
-    };
   }, []);
 
   // Filtrer et rechercher les machines
@@ -34,7 +28,6 @@ export const useMachines = () => {
       result = result.filter(machine => 
         machine.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
         machine.ip.includes(searchTerm) ||
-        (machine.description && machine.description.toLowerCase().includes(searchTerm.toLowerCase())) ||
         machine.location.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
@@ -84,36 +77,12 @@ export const useMachines = () => {
     }
   };
 
-  // Nouvelle méthode pour activer/désactiver la supervision
-  const toggleSupervision = (id: string, supervised: boolean) => {
-    try {
-      const machine = machines.find(m => m.id === id);
-      if (machine) {
-        const updated = {
-          ...machine,
-          supervised
-        };
-        
-        const success = db.updateMachine(updated);
-        if (success) {
-          setMachines(db.getMachines());
-        }
-        return success;
-      }
-      return false;
-    } catch (error) {
-      console.error('Error toggling supervision:', error);
-      return false;
-    }
-  };
-
   return {
     machines: filteredMachines.length > 0 || searchTerm || filterType ? filteredMachines : machines,
     allMachines: machines,
     addMachine,
     updateMachine,
     deleteMachine,
-    toggleSupervision,
     searchTerm,
     setSearchTerm,
     filterType,
