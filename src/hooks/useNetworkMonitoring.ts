@@ -1,15 +1,16 @@
 
 import { useState, useEffect } from 'react';
 import { Machine } from '@/utils/mockMachines';
+import { toast } from '@/hooks/use-toast';
 
-interface NetworkMonitoringStatus {
+export interface NetworkMonitoringStatus {
   isActive: boolean;
   lastCheck: Date | null;
   errors: string[];
   pollingInterval: number; // in seconds
 }
 
-interface MonitoredDeviceStatus {
+export interface MonitoredDeviceStatus {
   deviceId: string;
   isReachable: boolean;
   lastResponseTime: number | null; // in ms
@@ -47,6 +48,16 @@ export function useNetworkMonitoring(machines: Machine[]) {
     
     // Nous simulons uniquement des requêtes pour les appareils supervisés
     const supervisedMachines = machines.filter(m => m.supervised);
+    
+    if (supervisedMachines.length === 0) {
+      setMonitoringStatus(prev => ({
+        ...prev,
+        lastCheck: now,
+        isActive: true,
+        errors: ['Aucun appareil supervisé trouvé'],
+      }));
+      return;
+    }
     
     for (const machine of supervisedMachines) {
       // Simuler une probabilité de 90% que l'appareil réponde
@@ -91,32 +102,60 @@ export function useNetworkMonitoring(machines: Machine[]) {
     }
     
     setDeviceStatuses(newStatuses);
-    setMonitoringStatus({
-      ...monitoringStatus,
+    setMonitoringStatus(prev => ({
+      ...prev,
       lastCheck: now,
       isActive: true,
       errors: [], // Réinitialiser les erreurs globales
-    });
+    }));
+
+    // Notify user when monitoring completes
+    if (monitoringStatus.isActive) {
+      toast({
+        title: "Surveillance réseau",
+        description: `${Object.values(newStatuses).filter(s => s.isReachable).length}/${Object.values(newStatuses).length} appareils joignables`,
+        duration: 3000,
+      });
+    }
   };
   
   // Démarrer/Arrêter la supervision
   const startMonitoring = (interval?: number) => {
-    setMonitoringStatus({
-      ...monitoringStatus,
+    const newInterval = interval || monitoringStatus.pollingInterval;
+    
+    setMonitoringStatus(prev => ({
+      ...prev,
       isActive: true,
-      pollingInterval: interval || monitoringStatus.pollingInterval
+      pollingInterval: newInterval
+    }));
+    
+    toast({
+      title: "Surveillance réseau activée",
+      description: `Intervalle de polling: ${newInterval} secondes`,
+      duration: 3000,
     });
   };
   
   const stopMonitoring = () => {
-    setMonitoringStatus({
-      ...monitoringStatus,
+    setMonitoringStatus(prev => ({
+      ...prev,
       isActive: false
+    }));
+    
+    toast({
+      title: "Surveillance réseau désactivée",
+      description: "Le monitoring a été arrêté",
+      duration: 3000,
     });
   };
   
   // Effectuer un polling immédiat
   const pollNow = () => {
+    toast({
+      title: "Surveillance réseau",
+      description: "Vérification immédiate en cours...",
+      duration: 2000,
+    });
     pollDevices();
   };
   
@@ -147,9 +186,25 @@ export function useNetworkMonitoring(machines: Machine[]) {
     stopMonitoring,
     pollNow,
     setPollingInterval: (interval: number) => {
-      setMonitoringStatus({
-        ...monitoringStatus,
+      if (interval < 5) {
+        toast({
+          title: "Intervalle non valide",
+          description: "L'intervalle minimum est de 5 secondes",
+          variant: "destructive",
+          duration: 3000,
+        });
+        return;
+      }
+      
+      setMonitoringStatus(prev => ({
+        ...prev,
         pollingInterval: interval
+      }));
+      
+      toast({
+        title: "Intervalle de polling mis à jour",
+        description: `Nouvel intervalle: ${interval} secondes`,
+        duration: 3000,
       });
     }
   };

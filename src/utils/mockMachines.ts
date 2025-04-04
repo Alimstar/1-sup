@@ -67,5 +67,33 @@ export const mockMachines: Machine[] = [
     addedBy: 'user2',
     addedDate: new Date('2023-03-10'),
     description: 'Poste de travail du service comptabilité'
+  },
+  {
+    id: 'machine5',
+    name: 'Serveur-Backup',
+    ip: '192.168.1.2',
+    type: 'server',
+    location: 'Salle serveur secondaire',
+    supervised: true,
+    addedBy: 'admin1',
+    addedDate: new Date('2023-02-10'),
+    macAddress: '00:1A:2B:3C:4D:6E',
+    snmpCommunity: 'public',
+    snmpVersion: '2c',
+    description: 'Serveur de sauvegarde et d\'archivage'
+  },
+  {
+    id: 'machine6',
+    name: 'Switch-Principal',
+    ip: '192.168.1.253',
+    type: 'network',
+    location: 'Baie réseau',
+    supervised: true,
+    addedBy: 'admin1',
+    addedDate: new Date('2023-01-25'),
+    macAddress: '00:1A:2B:3C:4D:7F',
+    snmpCommunity: 'public',
+    snmpVersion: '2c',
+    description: 'Switch principal pour le cœur du réseau'
   }
 ];

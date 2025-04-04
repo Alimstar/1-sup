@@ -7,6 +7,7 @@ import PerformanceChart from '@/components/PerformanceChart';
 import DeviceList from '@/components/DeviceList';
 import PredictionModule from '@/components/PredictionModule';
 import NetworkMetrics from '@/components/NetworkMetrics';
+import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { Button } from "@/components/ui/button";
 import { BarChart3, Users, BookOpen } from "lucide-react";
 
@@ -42,6 +43,8 @@ const Index = () => {
           <NetworkStatus />
           <NetworkMetrics />
         </div>
+        
+        <MonitoringDashboard />
         
         <PerformanceChart />
         
