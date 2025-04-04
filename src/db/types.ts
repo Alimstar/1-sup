@@ -14,6 +14,11 @@ export interface Machine {
   supervised: boolean;
   addedBy: string;
   addedDate: Date;
+  // Champs optionnels ajoutés pour la compatibilité avec MachineForm
+  description?: string;
+  macAddress?: string;
+  snmpCommunity?: string;
+  snmpVersion?: '1' | '2c' | '3';
 }
 
 export interface User {

@@ -1,270 +1,288 @@
 
 import React from 'react';
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { 
+  Table, TableBody, TableCell, TableHead, 
+  TableHeader, TableRow 
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, Clock, Activity, Server, AlertTriangle, Database } from "lucide-react";
 import { MonitoredDeviceStatus } from '@/hooks/useNetworkMonitoring';
 import { Machine } from '@/utils/mockMachines';
 import { 
-  ChevronLeft, 
-  Clock, 
-  HardDrive, 
-  AlertTriangle, 
-  Cpu, 
-  Database, 
-  Thermometer, 
-  Network 
-} from "lucide-react";
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, 
+  Tooltip, ResponsiveContainer, TooltipProps 
+} from 'recharts';
 
 interface DeviceMetricsDetailProps {
   device: MonitoredDeviceStatus;
-  machine?: Machine;
+  machine: Machine | undefined;
   onBack: () => void;
 }
 
 export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({ 
   device, 
-  machine, 
-  onBack 
+  machine,
+  onBack
 }) => {
-  if (!machine) {
-    return (
-      <div className="text-center py-8 text-muted-foreground">
-        Machine non trouvée
-        <Button onClick={onBack} variant="link">Retour</Button>
-      </div>
-    );
-  }
+  if (!machine) return null;
 
-  const formatUptime = (seconds?: number) => {
-    if (seconds === undefined) return '-';
-    
-    const days = Math.floor(seconds / 86400);
-    const hours = Math.floor((seconds % 86400) / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    
-    return `${days}j ${hours}h ${minutes}m`;
+  const getCpuLoadColor = (load: number) => {
+    if (load > 80) return "#ef4444";
+    if (load > 50) return "#f59e0b";
+    return "#22c55e";
   };
 
-  const getColorForValue = (value: number) => {
-    if (value > 80) return "bg-red-500";
-    if (value > 60) return "bg-amber-500";
-    return "bg-green-500";
+  const getMemoryUsageColor = (usage: number) => {
+    if (usage > 80) return "#ef4444";
+    if (usage > 50) return "#f59e0b";
+    return "#22c55e";
+  };
+
+  // Générer des données historiques factices pour les graphiques
+  const generateHistoricData = (current: number, hours: number = 12) => {
+    const data = [];
+    for (let i = hours; i >= 0; i--) {
+      const variance = Math.random() * 20 - 10;
+      const value = Math.max(0, Math.min(100, current + variance));
+      data.push({
+        time: `${i}h`,
+        value: Math.round(value)
+      });
+    }
+    return data;
+  };
+
+  const cpuHistoricData = generateHistoricData(device.metrics.cpuLoad || 50);
+  const memoryHistoricData = generateHistoricData(device.metrics.memoryUsage || 40);
+
+  // Personnalisation du tooltip Recharts
+  const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-white p-2 border border-gray-200 shadow-sm rounded-md">
+          <p className="text-xs">{`Temps: ${label}`}</p>
+          <p className="text-xs font-medium">{`Valeur: ${payload[0].value}%`}</p>
+        </div>
+      );
+    }
+    return null;
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <Button variant="outline" size="sm" onClick={onBack} className="flex items-center gap-1">
+    <div className="space-y-5">
+      <div className="flex items-center gap-2">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={onBack}
+          className="flex items-center gap-1"
+        >
           <ChevronLeft className="h-4 w-4" />
           Retour
         </Button>
         
-        <div className="flex items-center gap-2">
-          <h3 className="text-lg font-medium">{machine.name}</h3>
-          <Badge variant="outline">{machine.type}</Badge>
-          {device.isReachable ? (
-            <Badge className="bg-green-500 hover:bg-green-600">En ligne</Badge>
-          ) : (
-            <Badge variant="destructive">Hors ligne</Badge>
-          )}
-        </div>
+        <h2 className="text-xl font-medium">{machine.name}</h2>
+        <Badge variant="outline">{machine.type}</Badge>
+        {device.isReachable ? (
+          <Badge className="bg-green-500 hover:bg-green-600 text-white">En ligne</Badge>
+        ) : (
+          <Badge variant="destructive">Hors ligne</Badge>
+        )}
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <Card>
-          <CardContent className="pt-6">
-            <h4 className="text-sm font-medium mb-4">Informations système</h4>
-            
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">IP</p>
-                  <p className="font-medium">{machine.ip}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Localisation</p>
-                  <p className="font-medium">{machine.location}</p>
-                </div>
-              </div>
-              
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">Description</p>
-                <p className="font-medium">{machine.description || '-'}</p>
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">Uptime:</p>
-                <p className="font-medium">{formatUptime(device.metrics.uptime)}</p>
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <Thermometer className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">Température:</p>
-                <p className="font-medium">{device.metrics.temperature !== undefined ? `${device.metrics.temperature}°C` : '-'}</p>
-              </div>
-            </div>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Server className="h-4 w-4 text-muted-foreground" />
+              Informations
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell className="font-medium">Appareil</TableCell>
+                  <TableCell>{machine.name}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Type</TableCell>
+                  <TableCell>{machine.type}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Adresse IP</TableCell>
+                  <TableCell>{machine.ip}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Emplacement</TableCell>
+                  <TableCell>{machine.location}</TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Temps de réponse</TableCell>
+                  <TableCell>
+                    {device.lastResponseTime ? `${device.lastResponseTime} ms` : '-'}
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell className="font-medium">Dernier check</TableCell>
+                  <TableCell className="flex items-center gap-1">
+                    <Clock className="h-3 w-3 text-muted-foreground" />
+                    {device.lastCheck ? device.lastCheck.toLocaleTimeString() : '-'}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
-        
+
         <Card>
-          <CardContent className="pt-6">
-            <h4 className="text-sm font-medium mb-4">SNMP</h4>
-            
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Communauté</p>
-                  <p className="font-medium">{machine.snmpCommunity || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Version</p>
-                  <p className="font-medium">{machine.snmpVersion || '-'}</p>
-                </div>
-              </div>
-              
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Activity className="h-4 w-4 text-muted-foreground" />
+              Performances Actuelles
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-6">
               <div>
-                <p className="text-sm text-muted-foreground mb-1">MAC Address</p>
-                <p className="font-medium">{machine.macAddress || '-'}</p>
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">Dernier check:</p>
-                <p className="font-medium">{device.lastChecked?.toLocaleString() || '-'}</p>
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <Network className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">Temps de réponse:</p>
-                <p className="font-medium">{device.lastResponseTime ? `${device.lastResponseTime} ms` : '-'}</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-      
-      <div className="space-y-4">
-        <h4 className="text-sm font-medium">Utilisation des ressources</h4>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center">
-                  <Cpu className="h-4 w-4 mr-2 text-blue-500" />
-                  <h5 className="font-medium">CPU</h5>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm font-medium">Utilisation CPU</span>
+                  <span className="text-sm font-bold">{Math.round(device.metrics.cpuLoad || 0)}%</span>
                 </div>
-                <Badge 
-                  variant={device.metrics.cpuLoad && device.metrics.cpuLoad > 80 ? "destructive" : 
-                    device.metrics.cpuLoad && device.metrics.cpuLoad > 50 ? "outline" : "outline"}
-                  className={device.metrics.cpuLoad && device.metrics.cpuLoad > 50 && device.metrics.cpuLoad <= 80 ? "bg-amber-500 hover:bg-amber-600" : ""}
-                >
-                  {device.metrics.cpuLoad !== undefined ? `${Math.round(device.metrics.cpuLoad)}%` : '-'}
-                </Badge>
-              </div>
-              
-              {device.metrics.cpuLoad !== undefined ? (
                 <Progress 
                   value={device.metrics.cpuLoad} 
-                  className="h-2"
-                  // Using inline style instead of indicatorClassName
-                  style={{
-                    ["--progress-indicator-color" as any]: getColorForValue(device.metrics.cpuLoad)
-                  }}
+                  style={{ "--progress-indicator-color": getCpuLoadColor(device.metrics.cpuLoad || 0) } as React.CSSProperties}
                 />
-              ) : (
-                <div className="h-2 bg-gray-100 rounded"></div>
-              )}
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center">
-                  <Database className="h-4 w-4 mr-2 text-purple-500" />
-                  <h5 className="font-medium">Mémoire</h5>
-                </div>
-                <Badge 
-                  variant={device.metrics.memoryUsage && device.metrics.memoryUsage > 80 ? "destructive" : 
-                    device.metrics.memoryUsage && device.metrics.memoryUsage > 50 ? "outline" : "outline"}
-                  className={device.metrics.memoryUsage && device.metrics.memoryUsage > 50 && device.metrics.memoryUsage <= 80 ? "bg-amber-500 hover:bg-amber-600" : ""}
-                >
-                  {device.metrics.memoryUsage !== undefined ? `${Math.round(device.metrics.memoryUsage)}%` : '-'}
-                </Badge>
               </div>
               
-              {device.metrics.memoryUsage !== undefined ? (
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm font-medium">Utilisation Mémoire</span>
+                  <span className="text-sm font-bold">{Math.round(device.metrics.memoryUsage || 0)}%</span>
+                </div>
                 <Progress 
                   value={device.metrics.memoryUsage} 
-                  className="h-2"
-                  // Using inline style instead of indicatorClassName
-                  style={{
-                    ["--progress-indicator-color" as any]: getColorForValue(device.metrics.memoryUsage)
-                  }}
+                  style={{ "--progress-indicator-color": getMemoryUsageColor(device.metrics.memoryUsage || 0) } as React.CSSProperties}
                 />
-              ) : (
-                <div className="h-2 bg-gray-100 rounded"></div>
-              )}
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center">
-                  <HardDrive className="h-4 w-4 mr-2 text-amber-500" />
-                  <h5 className="font-medium">Disque</h5>
-                </div>
-                <Badge 
-                  variant={device.metrics.diskUsage && device.metrics.diskUsage > 80 ? "destructive" : 
-                    device.metrics.diskUsage && device.metrics.diskUsage > 50 ? "outline" : "outline"}
-                  className={device.metrics.diskUsage && device.metrics.diskUsage > 50 && device.metrics.diskUsage <= 80 ? "bg-amber-500 hover:bg-amber-600" : ""}
-                >
-                  {device.metrics.diskUsage !== undefined ? `${Math.round(device.metrics.diskUsage)}%` : '-'}
-                </Badge>
               </div>
               
-              {device.metrics.diskUsage !== undefined ? (
-                <Progress 
-                  value={device.metrics.diskUsage} 
-                  className="h-2"
-                  // Using inline style instead of indicatorClassName
-                  style={{
-                    ["--progress-indicator-color" as any]: getColorForValue(device.metrics.diskUsage)
-                  }}
-                />
-              ) : (
-                <div className="h-2 bg-gray-100 rounded"></div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm font-medium">Espace Disque</span>
+                  <span className="text-sm font-bold">{Math.round(device.metrics.diskUsage || 0)}%</span>
+                </div>
+                <Progress value={device.metrics.diskUsage} />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-      
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Activity className="h-4 w-4 text-muted-foreground" />
+              Historique CPU
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={cpuHistoricData}
+                  margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="time" />
+                  <YAxis domain={[0, 100]} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area 
+                    type="monotone" 
+                    dataKey="value" 
+                    stroke="#3b82f6" 
+                    fill="#3b82f680" 
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Database className="h-4 w-4 text-muted-foreground" />
+              Historique Mémoire
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={memoryHistoricData}
+                  margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                  <XAxis dataKey="time" />
+                  <YAxis domain={[0, 100]} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area 
+                    type="monotone" 
+                    dataKey="value" 
+                    stroke="#8b5cf6" 
+                    fill="#8b5cf680" 
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {device.errors.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center">
-            <AlertTriangle className="h-4 w-4 text-amber-500 mr-2" />
-            <h4 className="text-sm font-medium">Alertes ({device.errors.length})</h4>
-          </div>
-          
-          <Card className="border-amber-200 bg-amber-50">
-            <CardContent className="pt-4 pb-4">
-              <ul className="space-y-1">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              Alertes ({device.errors.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Message</TableHead>
+                  <TableHead>Heure</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {device.errors.map((error, index) => (
-                  <li key={index} className="text-sm flex items-center">
-                    <span className="inline-block w-2 h-2 rounded-full bg-amber-500 mr-2"></span>
-                    {error}
-                  </li>
+                  <TableRow key={index}>
+                    <TableCell>
+                      <Badge 
+                        variant={error.severity === 'high' ? "destructive" : "outline"}
+                        className={error.severity === 'medium' 
+                          ? "bg-amber-500 hover:bg-amber-600 text-white" 
+                          : error.severity === 'low' 
+                            ? "bg-blue-500 hover:bg-blue-600 text-white" 
+                            : ""}
+                      >
+                        {error.severity}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{error.message}</TableCell>
+                    <TableCell>{error.timestamp.toLocaleTimeString()}</TableCell>
+                  </TableRow>
                 ))}
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
