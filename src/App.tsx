@@ -10,6 +10,7 @@ import UserManagement from "./pages/UserManagement";
 import Statistics from "./pages/Statistics";
 import Login from "./pages/Login";
 import Profile from "./pages/Profile";
+import Documentation from "./pages/Documentation";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -46,6 +47,12 @@ const App = () => (
           <Route path="/profile" element={
             <PrivateRoute>
               <Profile />
+            </PrivateRoute>
+          } />
+          
+          <Route path="/documentation" element={
+            <PrivateRoute>
+              <Documentation />
             </PrivateRoute>
           } />
           
