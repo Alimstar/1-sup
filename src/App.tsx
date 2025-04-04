@@ -3,10 +3,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import PrivateRoute from "./components/PrivateRoute";
 import Index from "./pages/Index";
 import UserManagement from "./pages/UserManagement";
 import Statistics from "./pages/Statistics";
+import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -18,10 +20,29 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/gestion" element={<UserManagement />} />
-          <Route path="/statistiques" element={<Statistics />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          {/* Route publique de connexion */}
+          <Route path="/login" element={<Login />} />
+          
+          {/* Routes protégées nécessitant une authentification */}
+          <Route path="/" element={
+            <PrivateRoute>
+              <Index />
+            </PrivateRoute>
+          } />
+          
+          <Route path="/gestion" element={
+            <PrivateRoute requireAdmin={true}>
+              <UserManagement />
+            </PrivateRoute>
+          } />
+          
+          <Route path="/statistiques" element={
+            <PrivateRoute>
+              <Statistics />
+            </PrivateRoute>
+          } />
+          
+          {/* Redirection vers login pour les routes non définies */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
