@@ -14,6 +14,7 @@ interface MonitoringDashboardProps {
   onStartMonitoring: () => void;
   onStopMonitoring: () => void;
   onPollNow: () => void;
+  onSetPollingInterval: (seconds: number) => void;
   onEdit: (machine: Machine) => void;
   onDelete: (id: string) => void;
   onToggleSupervision: (id: string, supervised: boolean) => void;
@@ -26,6 +27,7 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   onStartMonitoring,
   onStopMonitoring,
   onPollNow,
+  onSetPollingInterval,
   onEdit,
   onDelete,
   onToggleSupervision
@@ -33,7 +35,10 @@ export const MonitoringDashboard: React.FC<MonitoringDashboardProps> = ({
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-        <MonitoringStatus monitoringStatus={monitoringStatus} />
+        <MonitoringStatus 
+          monitoringStatus={monitoringStatus} 
+          onSetPollingInterval={onSetPollingInterval}
+        />
         <DeviceStats allMachines={allMachines} deviceStatuses={deviceStatuses} />
         <MonitoringControls 
           isActive={monitoringStatus.isActive}

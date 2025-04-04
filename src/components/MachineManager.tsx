@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
@@ -86,7 +85,6 @@ const MachineManager = () => {
         description: `La supervision a été ${supervised ? 'activée' : 'désactivée'} pour cet équipement`,
       });
       
-      // Si on vient d'activer la supervision et que le monitoring est actif, lancer un polling immédiat
       if (supervised && monitoringStatus.isActive) {
         pollNow();
       }
@@ -100,7 +98,6 @@ const MachineManager = () => {
   };
 
   const handleSubmit = (formData: Machine) => {
-    // Vérifier s'il y a un IP en double
     const existingMachine = allMachines.find(m => m.ip === formData.ip && m.id !== formData.id);
     if (existingMachine) {
       toast({
@@ -113,7 +110,6 @@ const MachineManager = () => {
 
     let success;
     if (isAdding) {
-      // Ajouter une nouvelle machine
       success = addMachine(formData);
       
       if (success) {
@@ -130,7 +126,6 @@ const MachineManager = () => {
         return;
       }
     } else if (editingId) {
-      // Mettre à jour une machine existante
       success = updateMachine(formData);
       
       if (success) {
@@ -173,6 +168,14 @@ const MachineManager = () => {
     toast({
       title: "Vérification manuelle",
       description: "Une vérification manuelle des équipements est en cours",
+    });
+  };
+
+  const handleSetPollingInterval = (seconds: number) => {
+    setPollingInterval(seconds);
+    toast({
+      title: "Intervalle mis à jour",
+      description: `L'intervalle de vérification est maintenant de ${seconds} secondes`,
     });
   };
 
@@ -232,6 +235,7 @@ const MachineManager = () => {
             onStartMonitoring={handleStartMonitoring}
             onStopMonitoring={handleStopMonitoring}
             onPollNow={handlePollNow}
+            onSetPollingInterval={handleSetPollingInterval}
             onEdit={handleEditMachine}
             onDelete={(id) => setMachineToDelete(id)}
             onToggleSupervision={handleToggleSupervision}
