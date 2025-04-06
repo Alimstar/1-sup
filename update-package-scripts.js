@@ -2,17 +2,31 @@
 const fs = require('fs');
 const path = require('path');
 
+// Get the absolute path of the package.json file
 const packageJsonPath = path.join(__dirname, 'package.json');
-const packageJson = require(packageJsonPath);
 
-// Ajouter les scripts pour Electron
-packageJson.scripts = {
-  ...packageJson.scripts,
-  "electron:dev": "concurrently \"cross-env ELECTRON_RUN=true npm run dev\" \"wait-on http://localhost:8080 && electron electron/main.js\"",
-  "electron:build": "npm run build && electron-builder",
-  "electron:package": "cross-env ELECTRON_RUN=true electron-builder build --win -c electron-builder.json"
-};
+// Read the package.json file
+console.log(`Reading package.json from ${packageJsonPath}`);
+try {
+  const packageJson = require(packageJsonPath);
 
-// Sauvegarder les modifications
-fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
-console.log('Package.json mis à jour avec les scripts Electron!');
+  // Check if the electron scripts already exist
+  if (packageJson.scripts && packageJson.scripts["electron:package"]) {
+    console.log('Electron scripts already exist in package.json');
+  } else {
+    // Add or update the scripts for Electron
+    console.log('Adding Electron scripts to package.json');
+    packageJson.scripts = {
+      ...packageJson.scripts,
+      "electron:dev": "concurrently \"cross-env ELECTRON_RUN=true npm run dev\" \"wait-on http://localhost:8080 && electron electron/main.js\"",
+      "electron:build": "npm run build && electron-builder",
+      "electron:package": "cross-env ELECTRON_RUN=true electron-builder build --win -c electron-builder.json"
+    };
+
+    // Save the modifications
+    fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
+    console.log('Package.json updated with the Electron scripts!');
+  }
+} catch (error) {
+  console.error(`Error updating package.json: ${error.message}`);
+}
