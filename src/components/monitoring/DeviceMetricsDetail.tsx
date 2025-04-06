@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { ChevronLeft, Clock, Activity, Server, AlertTriangle, Database } from "lucide-react";
 import { MonitoredDeviceStatus } from '@/hooks/useNetworkMonitoring';
-import { Machine } from '@/utils/mockMachines';
+import { Machine, MonitoringError } from '@/db/types';
 import { 
   AreaChart, Area, XAxis, YAxis, CartesianGrid, 
   Tooltip, ResponsiveContainer, TooltipProps 
@@ -41,7 +40,6 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
     return "#22c55e";
   };
 
-  // Générer des données historiques factices pour les graphiques
   const generateHistoricData = (current: number, hours: number = 12) => {
     const data = [];
     for (let i = hours; i >= 0; i--) {
@@ -58,7 +56,6 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
   const cpuHistoricData = generateHistoricData(device.metrics.cpuLoad || 50);
   const memoryHistoricData = generateHistoricData(device.metrics.memoryUsage || 40);
 
-  // Personnalisation du tooltip Recharts
   const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
       return (
@@ -130,7 +127,7 @@ export const DeviceMetricsDetail: React.FC<DeviceMetricsDetailProps> = ({
                   <TableCell className="font-medium">Dernier check</TableCell>
                   <TableCell className="flex items-center gap-1">
                     <Clock className="h-3 w-3 text-muted-foreground" />
-                    {device.lastCheck ? device.lastCheck.toLocaleTimeString() : '-'}
+                    {device.lastChecked ? device.lastChecked.toLocaleTimeString() : '-'}
                   </TableCell>
                 </TableRow>
               </TableBody>

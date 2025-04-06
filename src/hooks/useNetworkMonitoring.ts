@@ -1,6 +1,5 @@
-
 import { useState, useEffect } from 'react';
-import { Machine } from '@/utils/mockMachines';
+import { Machine, MonitoringError } from '@/db/types';
 import { toast } from '@/hooks/use-toast';
 
 export interface NetworkMonitoringStatus {
@@ -25,7 +24,7 @@ export interface MonitoredDeviceStatus {
     trafficIn?: number;
     trafficOut?: number;
   };
-  errors: string[];
+  errors: MonitoringError[];
 }
 
 export function useNetworkMonitoring(machines: Machine[]) {
@@ -38,15 +37,10 @@ export function useNetworkMonitoring(machines: Machine[]) {
 
   const [deviceStatuses, setDeviceStatuses] = useState<Record<string, MonitoredDeviceStatus>>({});
   
-  // Dans une implémentation réelle, cette fonction se connecterait aux appareils via SNMP
   const pollDevices = async () => {
-    // Simulation du polling SNMP - dans une implémentation réelle, ceci utiliserait une 
-    // bibliothèque SNMP pour interroger les appareils réseau
-    
     const now = new Date();
     const newStatuses: Record<string, MonitoredDeviceStatus> = {};
     
-    // Nous simulons uniquement des requêtes pour les appareils supervisés
     const supervisedMachines = machines.filter(m => m.supervised);
     
     if (supervisedMachines.length === 0) {
@@ -60,35 +54,43 @@ export function useNetworkMonitoring(machines: Machine[]) {
     }
     
     for (const machine of supervisedMachines) {
-      // Simuler une probabilité de 90% que l'appareil réponde
       const isReachable = Math.random() < 0.9;
       
-      // Simuler un temps de réponse entre 1 et 100ms
       const responseTime = isReachable ? Math.floor(Math.random() * 100) + 1 : null;
       
-      // Générer des métriques aléatoires pour la simulation
       const metrics = {
         cpuLoad: isReachable ? Math.random() * 100 : undefined,
         memoryUsage: isReachable ? Math.random() * 100 : undefined,
         diskUsage: isReachable ? Math.random() * 100 : undefined,
-        uptime: isReachable ? Math.floor(Math.random() * 8640000) : undefined, // jusqu'à 100 jours en secondes
-        temperature: isReachable ? Math.floor(Math.random() * 40) + 20 : undefined, // entre 20°C et 60°C
+        uptime: isReachable ? Math.floor(Math.random() * 8640000) : undefined,
+        temperature: isReachable ? Math.floor(Math.random() * 40) + 20 : undefined,
         interfaceStatus: isReachable ? {
           'eth0': Math.random() > 0.1,
           'eth1': Math.random() > 0.1
         } : undefined,
-        trafficIn: isReachable ? Math.random() * 100 : undefined, // Mbps
-        trafficOut: isReachable ? Math.random() * 100 : undefined, // Mbps
+        trafficIn: isReachable ? Math.random() * 100 : undefined,
+        trafficOut: isReachable ? Math.random() * 100 : undefined,
       };
       
-      // Gérer les erreurs potentielles
-      const errors: string[] = [];
+      const errors: MonitoringError[] = [];
       if (!isReachable) {
-        errors.push('Équipement injoignable');
+        errors.push({
+          severity: 'high',
+          message: 'Équipement injoignable',
+          timestamp: new Date()
+        });
       } else if (metrics.cpuLoad && metrics.cpuLoad > 90) {
-        errors.push('Utilisation CPU critique');
+        errors.push({
+          severity: 'high',
+          message: 'Utilisation CPU critique',
+          timestamp: new Date()
+        });
       } else if (metrics.memoryUsage && metrics.memoryUsage > 90) {
-        errors.push('Mémoire critique');
+        errors.push({
+          severity: 'medium',
+          message: 'Mémoire critique',
+          timestamp: new Date()
+        });
       }
       
       newStatuses[machine.id] = {
@@ -106,10 +108,9 @@ export function useNetworkMonitoring(machines: Machine[]) {
       ...prev,
       lastCheck: now,
       isActive: true,
-      errors: [], // Réinitialiser les erreurs globales
+      errors: [],
     }));
 
-    // Notify user when monitoring completes
     if (monitoringStatus.isActive) {
       toast({
         title: "Surveillance réseau",
@@ -119,7 +120,6 @@ export function useNetworkMonitoring(machines: Machine[]) {
     }
   };
   
-  // Démarrer/Arrêter la supervision
   const startMonitoring = (interval?: number) => {
     const newInterval = interval || monitoringStatus.pollingInterval;
     
@@ -149,7 +149,6 @@ export function useNetworkMonitoring(machines: Machine[]) {
     });
   };
   
-  // Effectuer un polling immédiat
   const pollNow = () => {
     toast({
       title: "Surveillance réseau",
@@ -159,15 +158,12 @@ export function useNetworkMonitoring(machines: Machine[]) {
     pollDevices();
   };
   
-  // Gérer le polling périodique
   useEffect(() => {
     let intervalId: NodeJS.Timeout | null = null;
     
     if (monitoringStatus.isActive) {
-      // Effectuer un polling initial
       pollDevices();
       
-      // Configurer le polling périodique
       intervalId = setInterval(pollDevices, monitoringStatus.pollingInterval * 1000);
     }
     
@@ -178,7 +174,6 @@ export function useNetworkMonitoring(machines: Machine[]) {
     };
   }, [monitoringStatus.isActive, monitoringStatus.pollingInterval, machines]);
   
-  // Retourner l'état et les contrôles pour le monitoring
   return {
     monitoringStatus,
     deviceStatuses,
