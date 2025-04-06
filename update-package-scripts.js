@@ -29,4 +29,5 @@ try {
   }
 } catch (error) {
   console.error(`Error updating package.json: ${error.message}`);
+  process.exit(1);
 }
