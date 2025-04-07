@@ -9,7 +9,7 @@ import PredictionModule from '@/components/PredictionModule';
 import NetworkMetrics from '@/components/NetworkMetrics';
 import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users, BookOpen } from "lucide-react";
+import { BarChart3, Users, BookOpen, FileText } from "lucide-react";
 
 const Index = () => {
   return (
@@ -28,6 +28,12 @@ const Index = () => {
               <Button variant="outline" className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4" />
                 Statistiques
+              </Button>
+            </Link>
+            <Link to="/rapports">
+              <Button variant="outline" className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                Rapports
               </Button>
             </Link>
             <Link to="/gestion">
