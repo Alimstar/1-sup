@@ -40,7 +40,7 @@ build-exe.bat
 
 ## Dépannage
 
-- Si vous rencontrez des erreurs liées aux modules ES, vérifiez que votre `package.json` a bien `"type": "module"`.
+- Si vous rencontrez des erreurs liées aux modules ES, vérifiez que votre `package.json` a bien `"type": "module"`. Les scripts ont été adaptés pour utiliser la syntaxe des modules ES.
 - Installez manuellement les dépendances avec `npm install electron electron-builder concurrently cross-env wait-on`
 
 ## Fichiers générés
