@@ -35,13 +35,14 @@ build-exe.bat
 ## Important
 
 1. Assurez-vous que tous les scripts sont dans le même dossier que votre `package.json`.
-2. Utilisez `node` pour exécuter les scripts JS si les `.bat` ne fonctionnent pas.
+2. Ce projet utilise les modules ES (ESM). Tous les scripts JS utilisent la syntaxe d'importation/exportation ES.
 3. Vérifiez que toutes les dépendances Electron sont installées.
 
 ## Dépannage
 
-- Si vous rencontrez des erreurs liées aux modules ES, vérifiez que votre `package.json` a bien `"type": "module"`. Les scripts ont été adaptés pour utiliser la syntaxe des modules ES.
+- Si vous rencontrez des erreurs, vérifiez que Node.js est bien à jour (v14+).
 - Installez manuellement les dépendances avec `npm install electron electron-builder concurrently cross-env wait-on`
+- Si l'erreur "require is not defined" apparaît, assurez-vous d'utiliser les imports ES (import/export) dans les fichiers .js
 
 ## Fichiers générés
 
