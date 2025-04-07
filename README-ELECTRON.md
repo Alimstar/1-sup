@@ -32,9 +32,16 @@ update-scripts.bat
 build-exe.bat
 ```
 
-## Remarque importante
+## Important
 
-Si vous rencontrez des erreurs liées à `require is not defined in ES module scope`, c'est parce que le projet est configuré pour utiliser les modules ES. Les scripts ont été adaptés pour fonctionner avec cette configuration.
+1. Assurez-vous que tous les scripts sont dans le même dossier que votre `package.json`.
+2. Utilisez `node` pour exécuter les scripts JS si les `.bat` ne fonctionnent pas.
+3. Vérifiez que toutes les dépendances Electron sont installées.
+
+## Dépannage
+
+- Si vous rencontrez des erreurs liées aux modules ES, vérifiez que votre `package.json` a bien `"type": "module"`.
+- Installez manuellement les dépendances avec `npm install electron electron-builder concurrently cross-env wait-on`
 
 ## Fichiers générés
 
