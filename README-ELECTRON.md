@@ -41,8 +41,9 @@ build-exe.bat
 ## Dépannage
 
 - Si vous rencontrez des erreurs, vérifiez que Node.js est bien à jour (v14+).
-- Installez manuellement les dépendances avec `npm install electron electron-builder concurrently cross-env wait-on`
+- Installez manuellement les dépendances avec `npm install electron electron-builder concurrently cross-env wait-on --save-dev`
 - Si l'erreur "require is not defined" apparaît, assurez-vous d'utiliser les imports ES (import/export) dans les fichiers .js
+- Pour résoudre l'erreur "The AI edits didn't result in any changes to the codebase", essayez de redémarrer l'application ou relancez les commandes manuellement.
 
 ## Fichiers générés
 

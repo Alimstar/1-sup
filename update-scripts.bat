@@ -17,3 +17,4 @@ echo - npm run electron:build   (pour construire l'application)
 echo - npm run electron:package (pour créer le package d'installation)
 
 pause
+exit /b 0

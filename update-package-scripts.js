@@ -16,6 +16,12 @@ try {
   const packageJsonContent = fs.readFileSync(packageJsonPath, 'utf8');
   const packageJson = JSON.parse(packageJsonContent);
 
+  // Add type: "module" to package.json if not already present
+  if (!packageJson.type || packageJson.type !== "module") {
+    packageJson.type = "module";
+    console.log('Ajout de "type": "module" à package.json');
+  }
+
   // Check if the electron scripts already exist
   if (packageJson.scripts && packageJson.scripts["electron:package"]) {
     console.log('Les scripts Electron existent déjà dans package.json');
@@ -28,11 +34,11 @@ try {
       "electron:build": "npm run build && electron-builder",
       "electron:package": "cross-env ELECTRON_RUN=true electron-builder build --win -c electron-builder.json"
     };
-
-    // Save the modifications
-    fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
-    console.log('Package.json a été mis à jour avec les scripts Electron !');
   }
+
+  // Save the modifications
+  fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2));
+  console.log('Package.json a été mis à jour avec les scripts Electron !');
 } catch (error) {
   console.error(`Erreur lors de la mise à jour de package.json: ${error.message}`);
   process.exit(1);
