@@ -1,6 +1,11 @@
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Get the directory name in ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Get the absolute path of the package.json file
 const packageJsonPath = path.join(__dirname, 'package.json');
@@ -8,7 +13,8 @@ const packageJsonPath = path.join(__dirname, 'package.json');
 // Read the package.json file
 console.log(`Reading package.json from ${packageJsonPath}`);
 try {
-  const packageJson = require(packageJsonPath);
+  const packageJsonContent = fs.readFileSync(packageJsonPath, 'utf8');
+  const packageJson = JSON.parse(packageJsonContent);
 
   // Check if the electron scripts already exist
   if (packageJson.scripts && packageJson.scripts["electron:package"]) {
