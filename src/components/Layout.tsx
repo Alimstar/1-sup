@@ -1,6 +1,7 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
-  const { authUser, logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
   
   const handleLogout = async () => {
@@ -71,7 +72,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="h-8 w-8 p-0 lg:h-10 lg:w-10 rounded-full">
                   <Avatar>
-                    <AvatarImage src="https://github.com/shadcn.png" alt={authUser?.email || "Avatar"} />
+                    <AvatarImage src="https://github.com/shadcn.png" alt={user?.email || "Avatar"} />
                     <AvatarFallback>CN</AvatarFallback>
                   </Avatar>
                 </Button>
