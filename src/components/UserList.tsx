@@ -1,8 +1,9 @@
+
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@/db/types';
 import { useUsers } from '@/hooks/useUsers';
-import { Shield, ShieldCheck, UserCog, Trash2, UserPlus, KeyRound, Check } from 'lucide-react';
+import { Shield, CheckCircle, UserCog, Trash2, UserPlus, KeyRound, Check } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -137,7 +138,7 @@ const UserList = () => {
   const getRoleIcon = (role: string) => {
     switch (role) {
       case 'admin':
-        return <ShieldCheck className="h-5 w-5 text-blue-500" />;
+        return <CheckCircle className="h-5 w-5 text-blue-500" />;
       case 'supervisor':
         return <Shield className="h-5 w-5 text-green-600" />;
       default:
