@@ -1,9 +1,8 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { User } from '@/db/types';
 import { useUsers } from '@/hooks/useUsers';
-import { Shield, ShieldCheck, UserCog, Trash2, UserPlus, KeyRound } from 'lucide-react';
+import { Shield, ShieldCheck, UserCog, Trash2, UserPlus, KeyRound, Check } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -18,12 +17,10 @@ const UserList = () => {
   const [actionType, setActionType] = useState<'delete' | 'promote'>('delete');
   const { toast } = useToast();
   
-  // Génération du code OTP
   const generateOTP = (): string => {
     return Math.floor(100000 + Math.random() * 900000).toString();
   };
   
-  // Stockage du code OTP pour vérification
   const [currentOTP, setCurrentOTP] = useState<string>("");
   
   const initiateOTPVerification = (type: 'delete' | 'promote', userId: string) => {
@@ -40,7 +37,6 @@ const UserList = () => {
     setShowOtpDialog(true);
     setOtpValue("");
     
-    // En production, vous enverriez ce code par email ou SMS
     console.log(`Votre code de vérification pour ${type}: ${generatedOTP}`);
     toast({
       title: "Code de vérification généré",
@@ -67,7 +63,6 @@ const UserList = () => {
   
   const handleDeleteConfirm = () => {
     if (userToDelete) {
-      // Ne pas permettre la suppression de l'administrateur principal
       if (userToDelete === "admin1") {
         toast({
           title: "Action non autorisée",
@@ -127,7 +122,6 @@ const UserList = () => {
   };
   
   const handleToggleAdmin = (userId: string) => {
-    // Ne pas permettre de changer le rôle de l'administrateur principal
     if (userId === "admin1") {
       toast({
         title: "Action non autorisée",
@@ -137,7 +131,6 @@ const UserList = () => {
       return;
     }
     
-    // Demander la vérification OTP pour la promotion en admin
     initiateOTPVerification('promote', userId);
   };
   

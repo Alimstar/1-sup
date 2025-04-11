@@ -17,6 +17,10 @@ if (-not (Test-Path -Path ".\node_modules")) {
     npm install
 }
 
+# Mettre à jour la base de données Browserslist pour éviter l'avertissement
+Write-Host "🔄 Mise à jour de la base de données Browserslist..." -ForegroundColor Cyan
+npx update-browserslist-db@latest
+
 # Construire l'application
 Write-Host "🏗️ Construction de l'application..." -ForegroundColor Cyan
 npm run build
