@@ -40,7 +40,7 @@ Compress-Archive -Path ".\dist\*" -DestinationPath ".\deploy-package.zip"
 
 Write-Host "✅ Déploiement prêt!" -ForegroundColor Green
 Write-Host "L'archive deploy-package.zip contient l'application compilée." -ForegroundColor Cyan
-Write-Host ""
+Write-Host "" 
 Write-Host "Pour servir les fichiers localement:" -ForegroundColor Yellow
 Write-Host "npx serve -s dist" -ForegroundColor Yellow
 Write-Host ""
