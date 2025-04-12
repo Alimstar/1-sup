@@ -2,6 +2,11 @@
 import React from 'react';
 import { CheckCircle, Shield, UserCog } from 'lucide-react';
 
+/**
+ * Returns the appropriate icon component based on the user role
+ * @param role User role string
+ * @returns React component for the role icon
+ */
 export const getRoleIcon = (role: string) => {
   switch (role) {
     case 'admin':
@@ -13,6 +18,11 @@ export const getRoleIcon = (role: string) => {
   }
 };
 
+/**
+ * Returns a localized display name for the user role
+ * @param role User role string
+ * @returns Localized display name
+ */
 export const getRoleName = (role: string): string => {
   switch (role) {
     case 'admin':

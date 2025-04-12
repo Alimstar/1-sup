@@ -28,18 +28,21 @@ const UserList = () => {
         <p className="text-sm text-muted-foreground">Gérez les utilisateurs qui ont accès au système</p>
       </div>
       
+      {/* User list container component */}
       <UserListContainer 
         users={users} 
         onDelete={handleDeleteUser} 
         onToggleAdmin={handleToggleAdmin} 
       />
 
+      {/* Confirm dialog for user deletion */}
       <DeleteConfirmDialog 
         open={!!userToDelete && !showOtpDialog} 
         onOpenChange={(open) => !open && setUserToDelete(null)}
         onConfirm={handleDeleteConfirm}
       />
       
+      {/* OTP verification dialog */}
       <OTPDialog 
         open={showOtpDialog} 
         onOpenChange={closeOtpDialog}
