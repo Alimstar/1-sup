@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 type ActionType = 'delete' | 'promote';
 
@@ -15,6 +16,7 @@ export const useOTPVerification = ({ onVerifySuccess }: UseOTPVerificationProps)
   const [actionType, setActionType] = useState<ActionType>('delete');
   const [targetId, setTargetId] = useState<string | null>(null);
   const { toast } = useToast();
+  const { t } = useLocalizationContext();
   
   const generateOTP = (): string => {
     return Math.floor(100000 + Math.random() * 900000).toString();
@@ -30,8 +32,8 @@ export const useOTPVerification = ({ onVerifySuccess }: UseOTPVerificationProps)
     
     console.log(`Votre code de vérification pour ${type}: ${generatedOTP}`);
     toast({
-      title: "Code de vérification généré",
-      description: `Pour des raisons de démonstration, le code est: ${generatedOTP}`
+      title: t('verificationCodeGenerated'),
+      description: t('verificationCodeDescription', { code: generatedOTP })
     });
   };
   
@@ -41,8 +43,8 @@ export const useOTPVerification = ({ onVerifySuccess }: UseOTPVerificationProps)
       setShowOtpDialog(false);
     } else {
       toast({
-        title: "Code incorrect",
-        description: "Le code de vérification est invalide",
+        title: t('incorrectCode'),
+        description: t('incorrectCodeDescription'),
         variant: "destructive"
       });
     }

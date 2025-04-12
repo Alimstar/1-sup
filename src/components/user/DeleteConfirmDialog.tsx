@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 interface DeleteConfirmDialogProps {
   open: boolean;
@@ -9,19 +10,21 @@ interface DeleteConfirmDialogProps {
 }
 
 const DeleteConfirmDialog = ({ open, onOpenChange, onConfirm }: DeleteConfirmDialogProps) => {
+  const { t } = useLocalizationContext();
+  
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
+          <AlertDialogTitle>{t('confirmDeletion')}</AlertDialogTitle>
           <AlertDialogDescription>
-            Cette action est irréversible. L'utilisateur sera définitivement supprimé du système.
+            {t('irreversibleAction')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Annuler</AlertDialogCancel>
+          <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} className="bg-red-600 hover:bg-red-700">
-            Supprimer
+            {t('delete')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

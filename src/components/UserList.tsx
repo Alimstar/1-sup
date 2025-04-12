@@ -1,11 +1,13 @@
 
 import React from 'react';
 import { useUserActions } from '@/hooks/useUserActions';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 import UserListContainer from './user/UserListContainer';
 import OTPDialog from './user/OTPDialog';
 import DeleteConfirmDialog from './user/DeleteConfirmDialog';
 
 const UserList = () => {
+  const { t } = useLocalizationContext();
   const {
     users,
     userToDelete,
@@ -24,8 +26,8 @@ const UserList = () => {
   return (
     <div className="rounded-md border">
       <div className="bg-muted/50 p-4 border-b">
-        <h3 className="text-lg font-medium">Liste des utilisateurs</h3>
-        <p className="text-sm text-muted-foreground">Gérez les utilisateurs qui ont accès au système</p>
+        <h3 className="text-lg font-medium">{t('userListTitle')}</h3>
+        <p className="text-sm text-muted-foreground">{t('userListDescription')}</p>
       </div>
       
       {/* User list container component */}

@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { CheckCircle, Shield, UserCog } from 'lucide-react';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 /**
  * Returns the appropriate icon component based on the user role
@@ -19,9 +20,28 @@ export const getRoleIcon = (role: string) => {
 };
 
 /**
+ * Custom hook that returns a localized display name for the user role
+ */
+export const useRoleName = () => {
+  const { t } = useLocalizationContext();
+  
+  return (role: string): string => {
+    switch (role) {
+      case 'admin':
+        return t('admin');
+      case 'supervisor':
+        return t('supervisor');
+      default:
+        return t('user');
+    }
+  };
+};
+
+/**
  * Returns a localized display name for the user role
  * @param role User role string
  * @returns Localized display name
+ * @deprecated Use the useRoleName hook instead for localized role names
  */
 export const getRoleName = (role: string): string => {
   switch (role) {

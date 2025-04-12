@@ -2,6 +2,7 @@
 import React from 'react';
 import { User } from '@/db/types';
 import UserListItem from './UserListItem';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 interface UserListContainerProps {
   users: User[];
@@ -10,6 +11,8 @@ interface UserListContainerProps {
 }
 
 const UserListContainer = ({ users, onDelete, onToggleAdmin }: UserListContainerProps) => {
+  const { t } = useLocalizationContext();
+  
   return (
     <div className="divide-y">
       {users.map(user => (
@@ -23,7 +26,7 @@ const UserListContainer = ({ users, onDelete, onToggleAdmin }: UserListContainer
       
       {users.length === 0 && (
         <div className="p-8 text-center text-muted-foreground">
-          Aucun utilisateur trouvé. Utilisez le formulaire ci-dessus pour ajouter des utilisateurs.
+          {t('noUsersFound')}
         </div>
       )}
     </div>

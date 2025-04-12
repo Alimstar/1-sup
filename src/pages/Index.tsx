@@ -10,36 +10,41 @@ import NetworkMetrics from '@/components/NetworkMetrics';
 import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { Button } from "@/components/ui/button";
 import { BarChart3, Users, BookOpen, FileText } from "lucide-react";
+import LanguageSelector from '@/components/common/LanguageSelector';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 const Index = () => {
+  const { t } = useLocalizationContext();
+  
   return (
     <Layout>
       <div className="space-y-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-semibold">Tableau de Bord</h1>
-          <div className="flex gap-3">
+          <h1 className="text-2xl font-semibold">{t('dashboard')}</h1>
+          <div className="flex gap-3 items-center">
+            <LanguageSelector />
             <Link to="/documentation">
               <Button variant="outline" className="flex items-center gap-2">
                 <BookOpen className="h-4 w-4" />
-                Documentation
+                {t('documentation')}
               </Button>
             </Link>
             <Link to="/statistiques">
               <Button variant="outline" className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4" />
-                Statistiques
+                {t('statistics')}
               </Button>
             </Link>
             <Link to="/rapports">
               <Button variant="outline" className="flex items-center gap-2">
                 <FileText className="h-4 w-4" />
-                Rapports
+                {t('reports')}
               </Button>
             </Link>
             <Link to="/gestion">
               <Button className="flex items-center gap-2">
                 <Users className="h-4 w-4" />
-                Gestion
+                {t('management')}
               </Button>
             </Link>
           </div>

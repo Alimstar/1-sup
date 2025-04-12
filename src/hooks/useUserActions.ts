@@ -4,11 +4,13 @@ import { useToast } from '@/hooks/use-toast';
 import { useUsers } from '@/hooks/useUsers';
 import { useOTPVerification } from '@/hooks/useOTPVerification';
 import { User } from '@/db/types';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 export const useUserActions = () => {
   const { users, updateUser, deleteUser } = useUsers();
   const [userToDelete, setUserToDelete] = useState<string | null>(null);
   const { toast } = useToast();
+  const { t } = useLocalizationContext();
   
   const handleVerifySuccess = (type: 'delete' | 'promote', targetId: string) => {
     if (type === 'delete') {
@@ -32,8 +34,8 @@ export const useUserActions = () => {
     if (userToDelete) {
       if (userToDelete === "admin1") {
         toast({
-          title: "Action non autorisée",
-          description: "L'administrateur principal ne peut pas être supprimé",
+          title: t('actionNotAllowed'),
+          description: t('primaryAdminDeletion'),
           variant: "destructive"
         });
         setUserToDelete(null);
@@ -44,13 +46,13 @@ export const useUserActions = () => {
       
       if (success) {
         toast({
-          title: "Utilisateur supprimé",
-          description: "L'utilisateur a été supprimé définitivement du système"
+          title: t('userDeleted'),
+          description: t('userDeletedDescription')
         });
       } else {
         toast({
-          title: "Suppression échouée",
-          description: "Une erreur s'est produite lors de la suppression de l'utilisateur",
+          title: t('deletionFailed'),
+          description: t('deletionFailedDescription'),
           variant: "destructive"
         });
       }
@@ -70,15 +72,15 @@ export const useUserActions = () => {
       const success = updateUser(updatedUser);
       
       if (success) {
-        const newRole = user.role === 'admin' ? 'utilisateur' : 'administrateur';
+        const newRole = user.role === 'admin' ? t('user') : t('admin');
         toast({
-          title: "Rôle modifié",
-          description: `Utilisateur promu au rôle de ${newRole}`
+          title: t('roleChanged'),
+          description: t('roleChangedDescription', { role: newRole })
         });
       } else {
         toast({
-          title: "Modification échouée",
-          description: "Une erreur s'est produite lors de la modification du rôle",
+          title: t('roleChangeFailed'),
+          description: t('roleChangeFailedDescription'),
           variant: "destructive"
         });
       }
@@ -88,8 +90,8 @@ export const useUserActions = () => {
   const handleToggleAdmin = (userId: string) => {
     if (userId === "admin1") {
       toast({
-        title: "Action non autorisée",
-        description: "Le rôle de l'administrateur principal ne peut pas être modifié",
+        title: t('actionNotAllowed'),
+        description: t('primaryAdminRoleChange'),
         variant: "destructive"
       });
       return;

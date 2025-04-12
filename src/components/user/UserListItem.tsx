@@ -4,6 +4,7 @@ import { User } from '@/db/types';
 import { UserPlus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getRoleIcon, getRoleName } from '@/utils/userRoleIcons';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 interface UserListItemProps {
   user: User;
@@ -13,12 +14,13 @@ interface UserListItemProps {
 
 const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
   const { toast } = useToast();
+  const { t } = useLocalizationContext();
   
   const handleToggleAdmin = () => {
     if (user.id === "admin1") {
       toast({
-        title: "Action non autorisée",
-        description: "Le rôle de l'administrateur principal ne peut pas être modifié",
+        title: t('actionNotAllowed'),
+        description: t('primaryAdminRoleChange'),
         variant: "destructive"
       });
       return;
@@ -52,7 +54,7 @@ const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
         <button
           onClick={handleToggleAdmin}
           className="p-1.5 rounded-full hover:bg-blue-50 transition-colors"
-          title={user.role === 'admin' ? "Rétrograder en utilisateur" : "Promouvoir en administrateur"}
+          title={user.role === 'admin' ? t('demoteToUser') : t('promoteToAdmin')}
         >
           <UserPlus className="h-4 w-4 text-blue-500" />
         </button>
@@ -60,7 +62,7 @@ const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
         <button
           onClick={handleDelete}
           className="p-1.5 rounded-full hover:bg-red-50 transition-colors"
-          title="Supprimer l'utilisateur"
+          title={t('deleteUser')}
         >
           <Trash2 className="h-4 w-4 text-red-500" />
         </button>

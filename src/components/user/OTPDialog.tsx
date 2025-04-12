@@ -4,6 +4,7 @@ import { KeyRound } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 interface OTPDialogProps {
   open: boolean;
@@ -22,15 +23,17 @@ const OTPDialog = ({
   onVerify, 
   actionType 
 }: OTPDialogProps) => {
+  const { t } = useLocalizationContext();
+  
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Vérification de sécurité</DialogTitle>
+          <DialogTitle>{t('securityVerification')}</DialogTitle>
           <DialogDescription>
             {actionType === 'delete' 
-              ? 'Veuillez entrer le code à 6 chiffres pour confirmer la suppression' 
-              : 'Veuillez entrer le code à 6 chiffres pour confirmer le changement de rôle'}
+              ? t('enterCodeForDeletion')
+              : t('enterCodeForRoleChange')}
           </DialogDescription>
         </DialogHeader>
         
@@ -51,8 +54,8 @@ const OTPDialog = ({
         </div>
         
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
-          <Button onClick={onVerify}>Vérifier</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t('cancel')}</Button>
+          <Button onClick={onVerify}>{t('verify')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
