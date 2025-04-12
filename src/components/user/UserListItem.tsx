@@ -3,7 +3,7 @@ import React from 'react';
 import { User } from '@/db/types';
 import { UserPlus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { getRoleIcon, getRoleName } from '@/utils/userRoleIcons';
+import { getRoleIcon, useRoleName } from '@/utils/userRoleIcons';
 import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
 interface UserListItemProps {
@@ -15,6 +15,7 @@ interface UserListItemProps {
 const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
   const { toast } = useToast();
   const { t } = useLocalizationContext();
+  const getRoleName = useRoleName();
   
   const handleToggleAdmin = () => {
     if (user.id === "admin1") {

@@ -49,5 +49,10 @@ export const en = {
   verificationCodeGenerated: "Verification code generated",
   verificationCodeDescription: "For demonstration purposes, the code is: {code}",
   incorrectCode: "Incorrect code",
-  incorrectCodeDescription: "The verification code is invalid"
+  incorrectCodeDescription: "The verification code is invalid",
+  
+  // Profile and user related
+  myProfile: "My Profile",
+  profile: "Profile",
+  logout: "Logout"
 };

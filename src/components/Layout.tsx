@@ -3,6 +3,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { useLocalizationContext } from '@/contexts/LocalizationContext';
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -17,6 +18,7 @@ interface LayoutProps {
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLocalizationContext();
   
   const handleLogout = async () => {
     await logout();
@@ -38,12 +40,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <ul>
               <li className="mb-2">
                 <Link to="/" className="block px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-300">
-                  Tableau de Bord
+                  {t('dashboard')}
                 </Link>
               </li>
               <li className="mb-2">
                 <Link to="/gestion" className="block px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-300">
-                  Gestion
+                  {t('management')}
                 </Link>
               </li>
               {/* Add more navigation links as needed */}
@@ -78,15 +80,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Mon Profil</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('myProfile')}</DropdownMenuLabel>
                 <DropdownMenuItem>
                   <Link to="/profile">
-                    Profile
+                    {t('profile')}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
-                  <LogOut className="h-4 w-4 mr-2" /> Déconnexion
+                  <LogOut className="h-4 w-4 mr-2" /> {t('logout')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
