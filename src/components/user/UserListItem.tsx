@@ -1,8 +1,9 @@
 
 import React from 'react';
 import { User } from '@/db/types';
-import { CheckCircle, Shield, UserCog, Trash2, UserPlus } from 'lucide-react';
+import { UserPlus, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { getRoleIcon, getRoleName } from '@/utils/userRoleIcons';
 
 interface UserListItemProps {
   user: User;
@@ -12,17 +13,6 @@ interface UserListItemProps {
 
 const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
   const { toast } = useToast();
-  
-  const getRoleIcon = (role: string) => {
-    switch (role) {
-      case 'admin':
-        return <CheckCircle className="h-5 w-5 text-blue-500" />;
-      case 'supervisor':
-        return <Shield className="h-5 w-5 text-green-600" />;
-      default:
-        return <UserCog className="h-5 w-5 text-gray-500" />;
-    }
-  };
   
   const handleToggleAdmin = () => {
     if (user.id === "admin1") {
@@ -56,10 +46,7 @@ const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-1 bg-muted/60 px-2 py-1 rounded text-xs">
           {getRoleIcon(user.role)}
-          <span>
-            {user.role === 'admin' ? 'Administrateur' : 
-             user.role === 'supervisor' ? 'Superviseur' : 'Utilisateur'}
-          </span>
+          <span>{getRoleName(user.role)}</span>
         </div>
         
         <button
