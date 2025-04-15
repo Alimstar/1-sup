@@ -48,7 +48,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                   {t('management')}
                 </Link>
               </li>
-              {/* Add more navigation links as needed */}
+              <li className="mb-2">
+                <Link to="/statistiques" className="block px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-300">
+                  {t('statistics')}
+                </Link>
+              </li>
+              <li className="mb-2">
+                <Link to="/rapports" className="block px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-300">
+                  {t('reports')}
+                </Link>
+              </li>
+              <li className="mb-2">
+                <Link to="/documentation" className="block px-4 py-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-300">
+                  {t('documentation')}
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

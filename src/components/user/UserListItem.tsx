@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { User } from '@/db/types';
-import { UserPlus, Trash2 } from 'lucide-react';
+import { UserPlus, Trash2, Shield } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { getRoleIcon, useRoleName } from '@/utils/userRoleIcons';
 import { useLocalizationContext } from '@/contexts/LocalizationContext';
@@ -34,8 +34,11 @@ const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
     onDelete(user.id);
   };
 
+  // Determine if user is the primary admin
+  const isPrimaryAdmin = user.id === "admin1";
+
   return (
-    <div className="p-4 flex justify-between items-center">
+    <div className="p-4 flex justify-between items-center hover:bg-muted/30 transition-colors">
       <div className="flex items-center gap-3">
         <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
           {user.fullName.split(' ').map(n => n[0]).join('')}
@@ -54,16 +57,18 @@ const UserListItem = ({ user, onDelete, onToggleAdmin }: UserListItemProps) => {
         
         <button
           onClick={handleToggleAdmin}
-          className="p-1.5 rounded-full hover:bg-blue-50 transition-colors"
+          className={`p-1.5 rounded-full transition-colors ${isPrimaryAdmin ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50'}`}
           title={user.role === 'admin' ? t('demoteToUser') : t('promoteToAdmin')}
+          disabled={isPrimaryAdmin}
         >
           <UserPlus className="h-4 w-4 text-blue-500" />
         </button>
         
         <button
           onClick={handleDelete}
-          className="p-1.5 rounded-full hover:bg-red-50 transition-colors"
+          className={`p-1.5 rounded-full transition-colors ${isPrimaryAdmin ? 'opacity-50 cursor-not-allowed' : 'hover:bg-red-50'}`}
           title={t('deleteUser')}
+          disabled={isPrimaryAdmin}
         >
           <Trash2 className="h-4 w-4 text-red-500" />
         </button>
