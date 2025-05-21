@@ -1,10 +1,8 @@
 
-import { app, BrowserWindow, dialog, shell } from 'electron';
-import path from 'path';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// Conversion du code en CommonJS puisque ce fichier est utilisé dans un contexte Electron
+// qui n'utilise pas ES modules par défaut
+const { app, BrowserWindow, dialog } = require('electron');
+const path = require('path');
 const isDev = process.env.NODE_ENV === 'development';
 
 let mainWindow;
@@ -47,7 +45,7 @@ if (!gotTheLock) {
     // Désactiver la création de nouvelles fenêtres par la page web
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
       // Si nécessaire, vous pouvez ouvrir des URL externes dans le navigateur par défaut
-      shell.openExternal(url);
+      require('electron').shell.openExternal(url);
       return { action: 'deny' }; // Bloquer la création de nouvelles fenêtres
     });
 

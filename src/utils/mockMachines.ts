@@ -1,3 +1,4 @@
+
 export interface Machine {
   id: string;
   name: string;
@@ -16,223 +17,83 @@ export interface Machine {
 // Données mockées pour les machines
 export const mockMachines: Machine[] = [
   {
-    id: 'AP-NB0P',
-    name: 'Access Point-NB0P',
-    ip: '98.141.189.105',
-    type: 'security',
-    location: 'Réseau principal',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Point d\'accès réseau principal'
-  },
-  {
-    id: 'GW-ILRA',
-    name: 'Gateway-ILRA',
-    ip: '56.189.3.112',
+    id: 'machine1',
+    name: 'Serveur-Principal',
+    ip: '192.168.1.1',
     type: 'server',
-    location: 'Salle serveur',
+    location: 'Salle serveur principale',
     supervised: true,
     addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Passerelle principale'
+    addedDate: new Date('2023-01-15'),
+    macAddress: '00:1A:2B:3C:4D:5E',
+    snmpCommunity: 'public',
+    snmpVersion: '2c',
+    description: 'Serveur principal hébergeant les applications critiques'
   },
   {
-    id: 'FW-SXX5',
-    name: 'Firewall-SXX5',
-    ip: '5.202.110.180',
-    type: 'endpoint',
-    location: 'DMZ',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Pare-feu de la zone démilitarisée'
-  },
-  {
-    id: 'AP-LYZ4',
-    name: 'Access Point-LYZ4',
-    ip: '46.47.171.77',
-    type: 'server',
-    location: 'Étage 2',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Point d\'accès étage 2'
-  },
-  {
-    id: 'FW-5K7D',
-    name: 'Firewall-5K7D',
-    ip: '34.246.4.246',
-    type: 'endpoint',
-    location: 'Salle sécurité',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Pare-feu secondaire'
-  },
-  {
-    id: 'SW-BYQW',
-    name: 'Switch-BYQW',
-    ip: '34.183.104.53',
+    id: 'machine2',
+    name: 'Routeur-Edge',
+    ip: '192.168.1.254',
     type: 'network',
     location: 'Baie réseau',
     supervised: true,
     addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Switch principal'
+    addedDate: new Date('2023-01-20'),
+    macAddress: '00:1A:2B:3C:4D:5F',
+    snmpCommunity: 'public',
+    snmpVersion: '2c',
+    description: 'Routeur principal connectant le réseau local à Internet'
   },
   {
-    id: 'WS-CSQG',
-    name: 'Workstation-CSQG',
-    ip: '255.100.249.211',
-    type: 'security',
-    location: 'Bureau sécurité',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Station de travail sécurité'
-  },
-  {
-    id: 'RT-OVP5',
-    name: 'Router-OVP5',
-    ip: '24.85.49.206',
-    type: 'server',
-    location: 'Salle serveur',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Routeur principal'
-  },
-  {
-    id: 'AP-VETZ',
-    name: 'Access Point-VETZ',
-    ip: '223.44.146.154',
-    type: 'network',
-    location: 'Étage 1',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Point d\'accès étage 1'
-  },
-  {
-    id: 'RT-6A9B',
-    name: 'Router-6A9B',
-    ip: '223.134.11.235',
+    id: 'machine3',
+    name: 'Firewall-DMZ',
+    ip: '192.168.2.1',
     type: 'security',
     location: 'DMZ',
     supervised: true,
     addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Routeur DMZ'
+    addedDate: new Date('2023-02-05'),
+    snmpCommunity: 'private',
+    snmpVersion: '3',
+    description: 'Firewall protégeant la zone démilitarisée'
   },
   {
-    id: 'SV-PXDN',
-    name: 'Server-PXDN',
-    ip: '22.126.16.138',
-    type: 'network',
-    location: 'Salle serveur',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Serveur réseau'
-  },
-  {
-    id: 'GW-ZFMY',
-    name: 'Gateway-ZFMY',
-    ip: '199.215.250.42',
+    id: 'machine4',
+    name: 'PC-Comptabilité',
+    ip: '192.168.3.45',
     type: 'endpoint',
-    location: 'DMZ',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Passerelle secondaire'
+    location: 'Bureau comptabilité',
+    supervised: false,
+    addedBy: 'user2',
+    addedDate: new Date('2023-03-10'),
+    description: 'Poste de travail du service comptabilité'
   },
   {
-    id: 'SV-4YRB',
-    name: 'Server-4YRB',
-    ip: '161.2.13.108',
-    type: 'network',
-    location: 'Salle serveur',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Serveur applications'
-  },
-  {
-    id: 'AP-GEPW',
-    name: 'Access Point-GEPW',
-    ip: '158.133.173.242',
+    id: 'machine5',
+    name: 'Serveur-Backup',
+    ip: '192.168.1.2',
     type: 'server',
-    location: 'Étage 3',
+    location: 'Salle serveur secondaire',
     supervised: true,
     addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Point d\'accès étage 3'
+    addedDate: new Date('2023-02-10'),
+    macAddress: '00:1A:2B:3C:4D:6E',
+    snmpCommunity: 'public',
+    snmpVersion: '2c',
+    description: 'Serveur de sauvegarde et d\'archivage'
   },
   {
-    id: 'SV-1HIP',
-    name: 'Server-1HIP',
-    ip: '152.232.121.114',
-    type: 'endpoint',
-    location: 'Salle serveur',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Serveur principal'
-  },
-  {
-    id: 'FW-O2FI',
-    name: 'Firewall-O2FI',
-    ip: '152.193.50.192',
-    type: 'security',
-    location: 'Salle sécurité',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Pare-feu principal'
-  },
-  {
-    id: 'WS-1YXO',
-    name: 'Workstation-1YXO',
-    ip: '14.245.235.249',
+    id: 'machine6',
+    name: 'Switch-Principal',
+    ip: '192.168.1.253',
     type: 'network',
-    location: 'Bureau admin',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Station de travail admin'
-  },
-  {
-    id: 'SW-GXKT',
-    name: 'Switch-GXKT',
-    ip: '134.56.199.197',
-    type: 'security',
     location: 'Baie réseau',
     supervised: true,
     addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Switch sécurisé'
-  },
-  {
-    id: 'SW-T2E0',
-    name: 'Switch-T2E0',
-    ip: '120.120.138.214',
-    type: 'endpoint',
-    location: 'Baie réseau',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Switch endpoints'
-  },
-  {
-    id: 'AP-FGIK',
-    name: 'Access Point-FGIK',
-    ip: '111.222.333.444',
-    type: 'network',
-    location: 'Étage 4',
-    supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
-    description: 'Point d\'accès étage 4'
+    addedDate: new Date('2023-01-25'),
+    macAddress: '00:1A:2B:3C:4D:7F',
+    snmpCommunity: 'public',
+    snmpVersion: '2c',
+    description: 'Switch principal pour le cœur du réseau'
   }
 ];

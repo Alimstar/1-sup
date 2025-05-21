@@ -35,7 +35,4 @@ export default defineConfig(({ mode }) => ({
   },
   // Ajout de la configuration pour Electron
   base: process.env.ELECTRON_RUN ? './' : '/',
-  optimizeDeps: {
-    exclude: [],
-  },
 }));
