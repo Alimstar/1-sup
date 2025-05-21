@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Check, X, InfoIcon, Wifi, Server, Shield, Laptop } from "lucide-react";
-import { Machine } from '@/db/types';
+import { Machine } from '@/utils/mockMachines';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { z } from "zod";
@@ -18,6 +19,7 @@ interface MachineFormProps {
   editingMachine?: Machine;
 }
 
+// Schéma de validation Zod
 const machineFormSchema = z.object({
   name: z.string().min(2, { message: "Le nom doit contenir au moins 2 caractères" }),
   ip: z.string().refine(
@@ -80,6 +82,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
     defaultValues: getInitialFormValues(),
   });
 
+  // Fonction d'aide pour détecter les conflits potentiels d'adresse IP
   const checkIPConflicts = (ip: string) => {
     const privateRanges = [
       { start: '10.0.0.0', end: '10.255.255.255' },
@@ -87,16 +90,19 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
       { start: '192.168.0.0', end: '192.168.255.255' }
     ];
     
+    // Convertir une IP en entier pour comparaison
     const ipToInt = (ip: string) => {
       const octets = ip.split('.').map(Number);
       return (octets[0] << 24) + (octets[1] << 16) + (octets[2] << 8) + octets[3];
     };
     
+    // Vérifier si l'IP est dans une plage
     const isInRange = (ip: string, start: string, end: string) => {
       const ipInt = ipToInt(ip);
       return ipInt >= ipToInt(start) && ipInt <= ipToInt(end);
     };
     
+    // Retourner true si l'IP est dans une plage privée
     return privateRanges.some(range => isInRange(ip, range.start, range.end));
   };
   
@@ -121,23 +127,17 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
   };
 
   const handleSubmitForm = (data: MachineFormValues) => {
+    // Tout est valide, soumettre le formulaire
     const submittedMachine: Machine = {
       id: editingMachine?.id || '',
-      name: data.name,
-      ip: data.ip,
-      type: data.type,
-      location: data.location,
-      supervised: data.supervised,
-      macAddress: data.macAddress || undefined,
-      snmpCommunity: data.snmpCommunity || undefined,
-      snmpVersion: data.snmpVersion || undefined,
-      description: data.description || undefined,
       addedDate: editingMachine?.addedDate || new Date(),
       addedBy: editingMachine?.addedBy || 'admin1',
+      ...data
     };
     
     onSubmit(submittedMachine);
     
+    // Notification de succès
     toast({
       title: editingMachine ? "Équipement mis à jour" : "Équipement ajouté",
       description: `L'équipement ${data.name} a été ${editingMachine ? 'mis à jour' : 'ajouté'} avec succès.`,

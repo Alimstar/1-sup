@@ -1,6 +1,4 @@
 
-// Conversion du code en CommonJS puisque ce fichier est utilisé dans un contexte Electron
-// qui n'utilise pas ES modules par défaut
 const { app, BrowserWindow, dialog } = require('electron');
 const path = require('path');
 const isDev = process.env.NODE_ENV === 'development';

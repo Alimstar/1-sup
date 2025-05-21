@@ -2,23 +2,10 @@
 @echo off
 echo 🔨 Construction de l'application Electron...
 
-echo 1. Mise à jour des scripts package.json...
-node update-package-scripts.js
-
-if %ERRORLEVEL% NEQ 0 (
-  echo ❌ Échec de la mise à jour des scripts
-  exit /b 1
-)
-
-echo 2. Installation des dépendances...
+echo 1. Installation des dépendances...
 call npm install
 
-if %ERRORLEVEL% NEQ 0 (
-  echo ❌ Échec de l'installation des dépendances
-  exit /b 1
-)
-
-echo 3. Construction de l'application React...
+echo 2. Construction de l'application React...
 call npm run build
 
 if %ERRORLEVEL% NEQ 0 (
@@ -26,7 +13,7 @@ if %ERRORLEVEL% NEQ 0 (
   exit /b 1
 )
 
-echo 4. Création du package Electron...
+echo 3. Création du package Electron...
 call npm run electron:package
 
 if %ERRORLEVEL% NEQ 0 (

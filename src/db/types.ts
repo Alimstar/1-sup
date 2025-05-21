@@ -31,10 +31,3 @@ export interface User {
   isActive?: boolean;
   createdAt?: Date;
 }
-
-// Définition pour les erreurs de monitoring
-export interface MonitoringError {
-  severity: 'low' | 'medium' | 'high';
-  message: string;
-  timestamp: Date;
-}
