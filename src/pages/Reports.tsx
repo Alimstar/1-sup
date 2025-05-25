@@ -1,30 +1,48 @@
-import React, { useState } from 'react';
+
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { saveAs } from 'file-saver';
-import { Home, Download, FileText, BarChart3, Calendar } from "lucide-react";
+import { Home, Download, FileText, BarChart3, Calendar, Search, Filter, CheckCircle, XCircle, Clock, Play, Pause } from "lucide-react";
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import notificationService from '@/services/notificationService';
+import { generateMockReports, generateScheduledReports, generateReportContent, ReportData, ScheduledReport } from '@/utils/reportUtils';
 
 export default function Reports() {
   const [reportType, setReportType] = useState('activity');
   const [timeRange, setTimeRange] = useState('day');
-  const [format, setFormat] = useState('pdf');
+  const [reportFormat, setReportFormat] = useState('pdf');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterType, setFilterType] = useState('all');
+
+  const mockReports = useMemo(() => generateMockReports(), []);
+  const scheduledReports = useMemo(() => generateScheduledReports(), []);
+
+  const filteredReports = useMemo(() => {
+    return mockReports.filter(report => {
+      const matchesSearch = report.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesFilter = filterType === 'all' || report.type === filterType;
+      return matchesSearch && matchesFilter;
+    });
+  }, [mockReports, searchTerm, filterType]);
 
   const handleGenerateReport = () => {
     setIsGenerating(true);
 
-    // Simuler la génération d'un rapport
     setTimeout(() => {
       setIsGenerating(false);
 
-      // Notification de rapport généré
+      const content = generateReportContent(reportType, getTimeRangeName(timeRange), reportFormat);
+
       notificationService.addNotification({
         title: 'Rapport généré',
         message: `Le rapport ${getReportTypeName(reportType)} a été généré avec succès.`,
@@ -32,9 +50,10 @@ export default function Reports() {
         source: 'reports'
       });
 
-      // Simuler un téléchargement
-      const blob = new Blob(['Contenu du rapport simulé'], { type: 'text/plain' });
-      saveAs(blob, `Rapport_${reportType}_${new Date().toISOString().split('T')[0]}.${format}`);
+      const blob = new Blob([content], { 
+        type: reportFormat === 'pdf' ? 'application/pdf' : 'text/plain' 
+      });
+      saveAs(blob, `Rapport_${reportType}_${new Date().toISOString().split('T')[0]}.${reportFormat}`);
     }, 2000);
   };
 
@@ -45,6 +64,41 @@ export default function Reports() {
       case 'incidents': return "d'incidents";
       case 'summary': return "récapitulatif";
       default: return "";
+    }
+  };
+
+  const getTimeRangeName = (range: string): string => {
+    switch (range) {
+      case 'day': return 'Dernières 24 heures';
+      case 'week': return '7 derniers jours';
+      case 'month': return '30 derniers jours';
+      case 'quarter': return '3 derniers mois';
+      case 'year': return 'Année en cours';
+      default: return range;
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return <Badge variant="default" className="bg-green-100 text-green-800"><CheckCircle className="h-3 w-3 mr-1" />Terminé</Badge>;
+      case 'failed':
+        return <Badge variant="destructive"><XCircle className="h-3 w-3 mr-1" />Échec</Badge>;
+      case 'processing':
+        return <Badge variant="outline"><Clock className="h-3 w-3 mr-1" />En cours</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const getScheduledStatusBadge = (status: string) => {
+    switch (status) {
+      case 'active':
+        return <Badge variant="default" className="bg-blue-100 text-blue-800"><Play className="h-3 w-3 mr-1" />Actif</Badge>;
+      case 'paused':
+        return <Badge variant="outline"><Pause className="h-3 w-3 mr-1" />Pausé</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
     }
   };
 
@@ -72,8 +126,8 @@ export default function Reports() {
         <Tabs defaultValue="generate" className="w-full">
           <TabsList className="mb-4">
             <TabsTrigger value="generate">Générer un rapport</TabsTrigger>
-            <TabsTrigger value="history">Historique</TabsTrigger>
-            <TabsTrigger value="scheduled">Rapports programmés</TabsTrigger>
+            <TabsTrigger value="history">Historique ({filteredReports.length})</TabsTrigger>
+            <TabsTrigger value="scheduled">Rapports programmés ({scheduledReports.length})</TabsTrigger>
           </TabsList>
 
           <TabsContent value="generate" className="space-y-4">
@@ -119,7 +173,7 @@ export default function Reports() {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Format</label>
-                    <Select value={format} onValueChange={setFormat}>
+                    <Select value={reportFormat} onValueChange={setReportFormat}>
                       <SelectTrigger>
                         <SelectValue placeholder="Sélectionner un format" />
                       </SelectTrigger>
@@ -157,7 +211,7 @@ export default function Reports() {
                   <FileText className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">28</div>
+                  <div className="text-2xl font-bold">{mockReports.filter(r => r.type === 'activity').length}</div>
                   <p className="text-xs text-muted-foreground">Générés ce mois-ci</p>
                 </CardContent>
               </Card>
@@ -167,7 +221,7 @@ export default function Reports() {
                   <BarChart3 className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">12</div>
+                  <div className="text-2xl font-bold">{mockReports.filter(r => r.type === 'performance').length}</div>
                   <p className="text-xs text-muted-foreground">Générés ce mois-ci</p>
                 </CardContent>
               </Card>
@@ -177,7 +231,7 @@ export default function Reports() {
                   <Calendar className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-2xl font-bold">3</div>
+                  <div className="text-2xl font-bold">{scheduledReports.filter(r => r.status === 'active').length}</div>
                   <p className="text-xs text-muted-foreground">En cours d'exécution</p>
                 </CardContent>
               </Card>
@@ -191,34 +245,80 @@ export default function Reports() {
                 <CardDescription>
                   Rapports générés ces 30 derniers jours
                 </CardDescription>
+                <div className="flex gap-4 mt-4">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Rechercher un rapport..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-8"
+                      />
+                    </div>
+                  </div>
+                  <Select value={filterType} onValueChange={setFilterType}>
+                    <SelectTrigger className="w-48">
+                      <Filter className="h-4 w-4 mr-2" />
+                      <SelectValue placeholder="Filtrer par type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous les types</SelectItem>
+                      <SelectItem value="activity">Activité</SelectItem>
+                      <SelectItem value="performance">Performance</SelectItem>
+                      <SelectItem value="incidents">Incidents</SelectItem>
+                      <SelectItem value="summary">Récapitulatif</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="border rounded-md">
-                  <div className="flex items-center p-4 border-b">
-                    <div className="flex-1">Rapport de performance mensuel</div>
-                    <div className="flex-1">01/04/2025</div>
-                    <div className="flex-1">PDF</div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      <Download className="h-4 w-4 mr-1" /> Télécharger
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nom du rapport</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Format</TableHead>
+                      <TableHead>Taille</TableHead>
+                      <TableHead>Statut</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredReports.slice(0, 10).map((report) => (
+                      <TableRow key={report.id}>
+                        <TableCell className="font-medium">{report.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="capitalize">
+                            {report.type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{report.date}</TableCell>
+                        <TableCell>{report.format}</TableCell>
+                        <TableCell>{report.size}</TableCell>
+                        <TableCell>{getStatusBadge(report.status)}</TableCell>
+                        <TableCell>
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            disabled={report.status !== 'completed'}
+                          >
+                            <Download className="h-4 w-4 mr-1" /> 
+                            Télécharger
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+                {filteredReports.length > 10 && (
+                  <div className="mt-4 text-center">
+                    <Button variant="outline">
+                      Afficher plus de rapports ({filteredReports.length - 10} restants)
                     </Button>
                   </div>
-                  <div className="flex items-center p-4 border-b">
-                    <div className="flex-1">Rapport d'incidents hebdomadaire</div>
-                    <div className="flex-1">01/04/2025</div>
-                    <div className="flex-1">Excel</div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      <Download className="h-4 w-4 mr-1" /> Télécharger
-                    </Button>
-                  </div>
-                  <div className="flex items-center p-4">
-                    <div className="flex-1">Rapport d'activité journalier</div>
-                    <div className="flex-1">31/03/2025</div>
-                    <div className="flex-1">PDF</div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      <Download className="h-4 w-4 mr-1" /> Télécharger
-                    </Button>
-                  </div>
-                </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -232,32 +332,40 @@ export default function Reports() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="border rounded-md">
-                  <div className="flex items-center p-4 border-b">
-                    <div className="flex-1">Rapport de performance</div>
-                    <div className="flex-1">Hebdomadaire (Lundi)</div>
-                    <div className="flex-1">PDF</div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      Modifier
-                    </Button>
-                  </div>
-                  <div className="flex items-center p-4 border-b">
-                    <div className="flex-1">Rapport d'incidents</div>
-                    <div className="flex-1">Quotidien</div>
-                    <div className="flex-1">Excel</div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      Modifier
-                    </Button>
-                  </div>
-                  <div className="flex items-center p-4">
-                    <div className="flex-1">Rapport récapitulatif</div>
-                    <div className="flex-1">Mensuel (1er)</div>
-                    <div className="flex-1">PDF</div>
-                    <Button size="sm" variant="outline" className="ml-auto">
-                      Modifier
-                    </Button>
-                  </div>
-                </div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nom du rapport</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Fréquence</TableHead>
+                      <TableHead>Format</TableHead>
+                      <TableHead>Prochaine exécution</TableHead>
+                      <TableHead>Statut</TableHead>
+                      <TableHead>Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {scheduledReports.map((report) => (
+                      <TableRow key={report.id}>
+                        <TableCell className="font-medium">{report.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="capitalize">
+                            {report.type}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{report.frequency}</TableCell>
+                        <TableCell>{report.format}</TableCell>
+                        <TableCell>{report.nextRun}</TableCell>
+                        <TableCell>{getScheduledStatusBadge(report.status)}</TableCell>
+                        <TableCell>
+                          <Button size="sm" variant="outline">
+                            Modifier
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               </CardContent>
             </Card>
           </TabsContent>
