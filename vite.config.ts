@@ -21,7 +21,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    // Optimisation pour la production
     minify: 'terser',
     sourcemap: false,
     cssMinify: true,
@@ -33,8 +32,6 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  // Ajout de la configuration pour Electron
-  base: process.env.ELECTRON_RUN ? './' : '/',
   optimizeDeps: {
     exclude: [],
   },
