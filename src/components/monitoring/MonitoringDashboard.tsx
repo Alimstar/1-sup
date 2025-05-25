@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Slider } from "@/components/ui/slider";
 import { Play, Pause, RefreshCw, Clock } from "lucide-react";
-import { useNetworkMonitoring, MonitoredDeviceStatus } from '@/hooks/useNetworkMonitoring';
+import { useNetworkMonitoring } from '@/hooks/useNetworkMonitoring';
 import { mockMachines } from '@/utils/mockMachines';
 import { DeviceStatusList } from './DeviceStatusList';
 import { DeviceMetricsDetail } from './DeviceMetricsDetail';
@@ -163,3 +163,4 @@ export const MonitoringDashboard: React.FC = () => {
     </Card>
   );
 };
+
