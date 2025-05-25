@@ -29,7 +29,7 @@ export const generateMockReports = (): ReportData[] => {
   
   for (let i = 0; i < 25; i++) {
     const type = types[Math.floor(Math.random() * types.length)];
-    const format = formats[Math.floor(Math.random() * formats.length)];
+    const formatType = formats[Math.floor(Math.random() * formats.length)];
     const date = subDays(new Date(), Math.floor(Math.random() * 30));
     const size = `${(Math.random() * 10 + 0.5).toFixed(1)} MB`;
     
@@ -38,7 +38,7 @@ export const generateMockReports = (): ReportData[] => {
       name: getReportName(type, date),
       type,
       date: format(date, 'dd/MM/yyyy HH:mm', { locale: fr }),
-      format,
+      format: formatType,
       size,
       status: Math.random() > 0.9 ? 'failed' : 'completed'
     });
