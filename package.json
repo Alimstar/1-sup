@@ -48,7 +48,6 @@
     "cross-env": "^7.0.3",
     "date-fns": "^3.6.0",
     "docx": "^9.3.0",
-    "electron-builder": "^26.0.12",
     "embla-carousel-react": "^8.3.0",
     "file-saver": "^2.0.5",
     "input-otp": "^1.2.4",
