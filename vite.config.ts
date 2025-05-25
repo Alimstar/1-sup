@@ -20,9 +20,9 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    minify: 'terser',
-    sourcemap: false,
-    cssMinify: true,
+    minify: mode === 'production' ? 'terser' : false,
+    sourcemap: mode === 'development',
+    cssMinify: mode === 'production',
     rollupOptions: {
       output: {
         manualChunks: {
