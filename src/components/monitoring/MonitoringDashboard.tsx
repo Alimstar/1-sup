@@ -30,11 +30,18 @@ export const MonitoringDashboard: React.FC = () => {
   const unreachableCount = deviceStatusList.filter(s => !s.isReachable).length;
   
   const handleDeviceSelect = (deviceId: string) => {
+    console.log('Device selected:', deviceId);
+    console.log('Available device statuses:', Object.keys(deviceStatuses));
     setSelectedDeviceId(deviceId);
     setTabValue("details");
   };
   
   const selectedDevice = selectedDeviceId ? deviceStatuses[selectedDeviceId] : null;
+  const selectedMachine = selectedDeviceId ? mockMachines.find(m => m.id === selectedDeviceId) : null;
+  
+  console.log('Selected device ID:', selectedDeviceId);
+  console.log('Selected device:', selectedDevice);
+  console.log('Selected machine:', selectedMachine);
   
   return (
     <Card className="shadow-md">
@@ -136,8 +143,8 @@ export const MonitoringDashboard: React.FC = () => {
         <Tabs value={tabValue} onValueChange={setTabValue} className="w-full">
           <TabsList className="mb-4">
             <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
-            <TabsTrigger value="details" disabled={!selectedDevice}>
-              Détails appareil
+            <TabsTrigger value="details">
+              Détails appareil {selectedDevice ? `(${selectedMachine?.name || 'Inconnu'})` : ''}
             </TabsTrigger>
           </TabsList>
           
@@ -150,12 +157,19 @@ export const MonitoringDashboard: React.FC = () => {
           </TabsContent>
           
           <TabsContent value="details" className="mt-0">
-            {selectedDevice && (
+            {selectedDevice && selectedMachine ? (
               <DeviceMetricsDetail 
                 device={selectedDevice} 
-                machine={mockMachines.find(m => m.id === selectedDevice.deviceId)}
+                machine={selectedMachine}
                 onBack={() => setTabValue("overview")}
               />
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                {selectedDeviceId ? 
+                  `Impossible de charger les détails pour l'appareil ${selectedDeviceId}` :
+                  'Sélectionnez un appareil dans la vue d\'ensemble pour voir ses détails'
+                }
+              </div>
             )}
           </TabsContent>
         </Tabs>
@@ -163,4 +177,3 @@ export const MonitoringDashboard: React.FC = () => {
     </Card>
   );
 };
-
