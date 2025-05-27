@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
@@ -106,7 +107,7 @@ export const DeviceStatusList: React.FC<DeviceStatusListProps> = ({
                     variant="ghost" 
                     size="icon" 
                     onClick={() => onSelectDevice(device.deviceId)}
-                    disabled={!device.isReachable}
+                    title={device.isReachable ? "Voir les détails" : "Voir les détails (appareil hors ligne)"}
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>
