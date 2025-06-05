@@ -1,96 +1,47 @@
 
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import LocalStorageDB from '@/db/localStorageDB';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useSupabaseAuth } from './useSupabaseAuth';
+import { AuthUser } from '@/services/supabaseAuth';
 
-interface AuthUser {
-  id: string;
-  fullName: string;
-  email: string;
-  role: 'admin' | 'user' | 'supervisor';
+interface AuthContextType {
+  user: AuthUser | null;
+  login: (email: string, password: string) => Promise<boolean>;
+  logout: () => Promise<void>;
+  isAuthenticated: boolean;
+  loading: boolean;
 }
 
-export const useAuth = () => {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [rememberMe, setRememberMe] = useState(
-    localStorage.getItem('rememberMe') === 'true'
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, loading, signIn, signOut, isAuthenticated } = useSupabaseAuth();
+
+  const login = async (email: string, password: string): Promise<boolean> => {
+    const result = await signIn(email, password);
+    return !!result;
+  };
+
+  const logout = async (): Promise<void> => {
+    await signOut();
+  };
+
+  return (
+    <AuthContext.Provider value={{
+      user,
+      login,
+      logout,
+      isAuthenticated,
+      loading
+    }}>
+      {children}
+    </AuthContext.Provider>
   );
-  const navigate = useNavigate();
-  const db = LocalStorageDB.getInstance();
+};
 
-  useEffect(() => {
-    const checkAuth = () => {
-      try {
-        const storedUser = localStorage.getItem('currentUser');
-        if (storedUser) {
-          setUser(JSON.parse(storedUser));
-        }
-      } catch (error) {
-        console.error('Erreur lors de la vérification de l\'authentification:', error);
-        localStorage.removeItem('currentUser');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkAuth();
-  }, []);
-
-  const login = (userData: AuthUser, remember: boolean = false) => {
-    localStorage.setItem('currentUser', JSON.stringify(userData));
-    localStorage.setItem('rememberMe', remember ? 'true' : 'false');
-    setRememberMe(remember);
-    setUser(userData);
-  };
-
-  const logout = () => {
-    localStorage.removeItem('currentUser');
-    if (!rememberMe) {
-      localStorage.removeItem('rememberMe');
-    }
-    setUser(null);
-    navigate('/login');
-  };
-
-  const authenticate = (email: string, password: string): boolean => {
-    const user = db.getUserByEmail(email);
-    return user ? user.password === password : false;
-  };
-
-  const isAuthenticated = (): boolean => {
-    return user !== null;
-  };
-
-  const isAdmin = (): boolean => {
-    return user?.role === 'admin';
-  };
-
-  const isSupervisor = (): boolean => {
-    return user?.role === 'supervisor';
-  };
-
-  const updateUserProfile = (updatedUser: Partial<AuthUser>) => {
-    if (user) {
-      const newUserData = { ...user, ...updatedUser };
-      localStorage.setItem('currentUser', JSON.stringify(newUserData));
-      setUser(newUserData);
-      return true;
-    }
-    return false;
-  };
-
-  return {
-    user,
-    loading,
-    login,
-    logout,
-    authenticate,
-    isAuthenticated,
-    isAdmin,
-    isSupervisor,
-    rememberMe,
-    setRememberMe,
-    updateUserProfile
-  };
+export const useAuth = (): AuthContextType => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 };
