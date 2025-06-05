@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
@@ -7,8 +6,8 @@ import { Plus } from "lucide-react";
 import { MachineForm } from './machines/MachineForm';
 import { MachineTable } from './machines/MachineTable';
 import { MachineFilters } from './machines/MachineFilters';
-import { useSupabaseMachines } from '@/hooks/useSupabaseMachines';
-import { SupabaseMachine } from '@/services/supabaseMachines';
+import { useMachines } from '@/hooks/useMachines';
+import { Machine } from '@/db/types';
 
 const MachineManager = () => {
   const [isAdding, setIsAdding] = useState(false);
@@ -23,9 +22,8 @@ const MachineManager = () => {
     searchTerm,
     setSearchTerm,
     filterType,
-    setFilterType,
-    loading
-  } = useSupabaseMachines();
+    setFilterType
+  } = useMachines();
   const { toast } = useToast();
 
   const handleAddMachine = () => {
@@ -33,24 +31,24 @@ const MachineManager = () => {
     setEditingId(null);
   };
 
-  const handleEditMachine = (machine: SupabaseMachine) => {
+  const handleEditMachine = (machine: Machine) => {
     setEditingId(machine.id);
     setIsAdding(false);
   };
 
-  const handleDeleteConfirm = async () => {
+  const handleDeleteConfirm = () => {
     if (machineToDelete) {
-      const success = await deleteMachine(machineToDelete);
+      const success = deleteMachine(machineToDelete);
       
       if (success) {
         toast({
-          title: "Machine supprimée",
-          description: "La machine a été supprimée avec succès",
+          title: "Machine Deleted",
+          description: "The machine has been permanently deleted from the system",
         });
       } else {
         toast({
-          title: "Erreur de suppression",
-          description: "Une erreur s'est produite lors de la suppression",
+          title: "Deletion Failed",
+          description: "There was an error deleting the machine",
           variant: "destructive"
         });
       }
@@ -64,13 +62,13 @@ const MachineManager = () => {
     setEditingId(null);
   };
 
-  const handleSubmit = async (formData: Omit<SupabaseMachine, 'id' | 'addedDate' | 'addedBy'> & { id?: string }) => {
+  const handleSubmit = (formData: Omit<Machine, 'id' | 'addedDate' | 'addedBy'> & { id?: string }) => {
     // Vérifier s'il y a un IP en double
     const existingMachine = allMachines.find(m => m.ip === formData.ip && m.id !== formData.id);
     if (existingMachine) {
       toast({
-        title: "IP dupliquée",
-        description: "Cette adresse IP est déjà assignée à une autre machine",
+        title: "Duplicate IP",
+        description: "This IP address is already assigned to another machine",
         variant: "destructive"
       });
       return;
@@ -80,17 +78,17 @@ const MachineManager = () => {
     if (isAdding) {
       // Ajouter une nouvelle machine
       const { id, ...machineData } = formData;
-      success = await addMachine(machineData);
+      success = addMachine(machineData);
       
       if (success) {
         toast({
-          title: "Machine ajoutée",
-          description: "La nouvelle machine a été ajoutée avec succès",
+          title: "Machine Added",
+          description: "The new machine has been successfully added to the system",
         });
       } else {
         toast({
-          title: "Erreur d'ajout",
-          description: "Une erreur s'est produite lors de l'ajout",
+          title: "Addition Failed",
+          description: "There was an error adding the machine",
           variant: "destructive"
         });
         return;
@@ -99,7 +97,7 @@ const MachineManager = () => {
       // Mettre à jour une machine existante
       const machineToUpdate = allMachines.find(m => m.id === editingId);
       if (machineToUpdate) {
-        success = await updateMachine({
+        success = updateMachine({
           ...machineToUpdate,
           ...formData,
           id: editingId
@@ -107,13 +105,13 @@ const MachineManager = () => {
         
         if (success) {
           toast({
-            title: "Machine modifiée",
-            description: "Les informations ont été mises à jour",
+            title: "Machine Updated",
+            description: "The machine information has been updated",
           });
         } else {
           toast({
-            title: "Erreur de modification",
-            description: "Une erreur s'est produite lors de la modification",
+            title: "Update Failed",
+            description: "There was an error updating the machine",
             variant: "destructive"
           });
           return;
@@ -125,32 +123,17 @@ const MachineManager = () => {
     setEditingId(null);
   };
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <div className="rounded-md border">
-          <div className="bg-muted/50 p-4 border-b">
-            <h3 className="text-lg font-medium">Chargement des machines...</h3>
-          </div>
-          <div className="p-8 text-center">
-            <div className="loading-spinner mx-auto"></div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="rounded-md border">
         <div className="bg-muted/50 p-4 border-b flex justify-between items-center">
           <div>
-            <h3 className="text-lg font-medium">Machines surveillées</h3>
-            <p className="text-sm text-muted-foreground">Gérer les machines du réseau</p>
+            <h3 className="text-lg font-medium">Monitored Machines</h3>
+            <p className="text-sm text-muted-foreground">Manage network machines</p>
           </div>
           <Button onClick={handleAddMachine} className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Ajouter une machine
+            Add Machine
           </Button>
         </div>
         
@@ -181,15 +164,15 @@ const MachineManager = () => {
       <AlertDialog open={!!machineToDelete} onOpenChange={(open) => !open && setMachineToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
+            <AlertDialogTitle>Confirm machine deletion</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action ne peut pas être annulée. Cela supprimera définitivement la machine du système.
+              This action cannot be undone. This will permanently delete the machine from the system.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteConfirm} className="bg-red-600 hover:bg-red-700">
-              Supprimer
+              Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
