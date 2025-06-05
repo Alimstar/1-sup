@@ -33,7 +33,7 @@ export const machineService = {
       return data.map(machine => ({
         id: machine.id,
         name: machine.name,
-        ip: machine.ip,
+        ip: String(machine.ip), // Convert INET to string
         type: machine.type,
         location: machine.location,
         supervised: machine.supervised || false,
@@ -77,7 +77,7 @@ export const machineService = {
       return {
         id: data.id,
         name: data.name,
-        ip: data.ip,
+        ip: String(data.ip), // Convert INET to string
         type: data.type,
         location: data.location,
         supervised: data.supervised || false,
@@ -121,7 +121,7 @@ export const machineService = {
       return {
         id: data.id,
         name: data.name,
-        ip: data.ip,
+        ip: String(data.ip), // Convert INET to string
         type: data.type,
         location: data.location,
         supervised: data.supervised || false,

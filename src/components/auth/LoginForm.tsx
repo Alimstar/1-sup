@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
-import { useUsers } from '@/hooks/useUsers';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,8 +20,7 @@ export const LoginForm = ({ onDemoLogin }: LoginFormProps) => {
   const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { getUserByEmail } = useUsers();
-  const { login, authenticate, rememberMe: savedRememberMe } = useAuth();
+  const { login, rememberMe: savedRememberMe } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -61,40 +59,20 @@ export const LoginForm = ({ onDemoLogin }: LoginFormProps) => {
         return;
       }
 
-      // Vérifier si l'utilisateur existe et si le mot de passe correspond
-      if (!authenticate(email, password)) {
-        setError("Email ou mot de passe incorrect");
-        setLoading(false);
-        return;
-      }
+      // Utiliser la fonction login de Supabase
+      const success = await login(email, password);
 
-      // Rechercher l'utilisateur par email
-      const user = getUserByEmail(email);
-
-      // Vérifier si l'utilisateur est actif
-      if (user && user.isActive === false) {
-        setError("Votre compte a été désactivé. Veuillez contacter un administrateur.");
-        setLoading(false);
-        return;
-      }
-
-      // Connexion réussie
-      if (user) {
-        login({
-          id: user.id,
-          fullName: user.fullName,
-          email: user.email,
-          role: user.role
-        }, rememberMe);
-
+      if (success) {
         // Afficher un message de succès
         toast({
           title: "Connexion réussie",
-          description: `Bienvenue, ${user.fullName}!`
+          description: `Bienvenue!`
         });
 
         // Rediriger vers la page d'accueil
         navigate('/');
+      } else {
+        setError("Email ou mot de passe incorrect");
       }
     } catch (error) {
       console.error('Erreur de connexion:', error);
