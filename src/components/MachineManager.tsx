@@ -50,8 +50,8 @@ const MachineManager = () => {
   };
 
   const handleSubmit = async (formData: any) => {
-    // Check for duplicate IP
-    const existingMachine = allMachines.find(m => m.ip === formData.ip && m.id !== formData.id);
+    // Check for duplicate IP - convertir l'IP en string pour la comparaison
+    const existingMachine = allMachines.find(m => String(m.ip) === formData.ip && m.id !== formData.id);
     if (existingMachine) {
       toast({
         title: "Adresse IP dupliquée",
