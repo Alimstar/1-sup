@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
@@ -22,6 +21,7 @@ import {
 } from "lucide-react";
 import LanguageSelector from '@/components/common/LanguageSelector';
 import { useLocalizationContext } from '@/contexts/LocalizationContext';
+import { HighAvailabilityDashboard } from '@/components/monitoring/HighAvailabilityDashboard';
 
 const EnhancedIndex = () => {
   const { t } = useLocalizationContext();
@@ -162,7 +162,7 @@ const EnhancedIndex = () => {
 
         {/* Navigation par onglets */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Vue d'ensemble
@@ -182,6 +182,10 @@ const EnhancedIndex = () => {
             <TabsTrigger value="monitoring" className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
               Monitoring
+            </TabsTrigger>
+            <TabsTrigger value="ha" className="flex items-center gap-2">
+              <Settings className="h-4 w-4" />
+              Haute Dispo.
             </TabsTrigger>
           </TabsList>
 
@@ -207,6 +211,10 @@ const EnhancedIndex = () => {
               <DeviceList />
               <PredictionModule />
             </div>
+          </TabsContent>
+
+          <TabsContent value="ha" className="space-y-6">
+            <HighAvailabilityDashboard />
           </TabsContent>
         </Tabs>
       </div>
