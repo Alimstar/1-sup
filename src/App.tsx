@@ -6,7 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { LocalizationProvider } from "./contexts/LocalizationContext";
 import PrivateRoute from "./components/PrivateRoute";
-import Index from "./pages/Index";
+import EnhancedIndex from "./components/advanced/EnhancedIndex";
 import UserManagement from "./pages/UserManagement";
 import Statistics from "./pages/Statistics";
 import Login from "./pages/Login";
@@ -31,7 +31,7 @@ const App = () => (
             {/* Routes protégées nécessitant une authentification */}
             <Route path="/" element={
               <PrivateRoute>
-                <Index />
+                <EnhancedIndex />
               </PrivateRoute>
             } />
             
