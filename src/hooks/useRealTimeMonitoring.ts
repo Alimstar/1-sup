@@ -1,206 +1,161 @@
 
-import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useState, useEffect } from 'react'
+import { supabase } from '@/integrations/supabase/client'
+import { Database } from '@/integrations/supabase/types'
 
-interface MonitoringLog {
-  id?: string;
-  device_id: string;
-  timestamp?: string;
-  is_reachable: boolean;
-  response_time?: number;
-  cpu_load?: number;
-  memory_usage?: number;
-  disk_usage?: number;
-  uptime?: number;
-  temperature?: number;
-  traffic_in?: number;
-  traffic_out?: number;
-}
+type MonitoringLog = Database['public']['Tables']['monitoring_logs']['Row']
+type MonitoringError = Database['public']['Tables']['monitoring_errors']['Row']
 
-interface MonitoringError {
-  id?: string;
-  device_id: string;
-  severity: 'low' | 'medium' | 'high';
-  message: string;
-  timestamp?: string;
-  acknowledged?: boolean;
-  acknowledged_by?: string;
-  acknowledged_at?: string;
-}
+export const useRealTimeMonitoring = (deviceId?: string) => {
+  const [logs, setLogs] = useState<MonitoringLog[]>([])
+  const [errors, setErrors] = useState<MonitoringError[]>([])
+  const [loading, setLoading] = useState(true)
 
-export const useRealTimeMonitoring = () => {
-  const [logs, setLogs] = useState<MonitoringLog[]>([]);
-  const [errors, setErrors] = useState<MonitoringError[]>([]);
-  const [isConnected, setIsConnected] = useState(false);
-
+  // Charger les données initiales
   useEffect(() => {
-    // Charger les données initiales
-    const loadInitialData = async () => {
+    const fetchData = async () => {
       try {
-        const { data: logsData } = await supabase
+        // Charger les logs récents
+        let logsQuery = supabase
           .from('monitoring_logs')
           .select('*')
           .order('timestamp', { ascending: false })
-          .limit(100);
+          .limit(100)
 
-        const { data: errorsData } = await supabase
+        if (deviceId) {
+          logsQuery = logsQuery.eq('device_id', deviceId)
+        }
+
+        const { data: logsData } = await logsQuery
+
+        // Charger les erreurs non résolues
+        let errorsQuery = supabase
           .from('monitoring_errors')
           .select('*')
+          .eq('acknowledged', false)
           .order('timestamp', { ascending: false })
-          .limit(50);
 
-        if (logsData) setLogs(logsData);
-        if (errorsData) setErrors(errorsData);
+        if (deviceId) {
+          errorsQuery = errorsQuery.eq('device_id', deviceId)
+        }
+
+        const { data: errorsData } = await errorsQuery
+
+        setLogs(logsData || [])
+        setErrors(errorsData || [])
       } catch (error) {
-        console.error('Erreur lors du chargement des données:', error);
+        console.error('Error fetching monitoring data:', error)
+      } finally {
+        setLoading(false)
       }
-    };
+    }
 
-    loadInitialData();
+    fetchData()
+  }, [deviceId])
 
-    // Configurer les abonnements temps réel
+  // S'abonner aux mises à jour en temps réel
+  useEffect(() => {
     const logsChannel = supabase
       .channel('monitoring-logs-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'monitoring_logs'
-        },
-        (payload) => {
-          console.log('Nouveau log de monitoring:', payload);
-          setLogs(prev => [payload.new as MonitoringLog, ...prev.slice(0, 99)]);
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'monitoring_logs'
+      }, (payload) => {
+        const newLog = payload.new as MonitoringLog
+        if (!deviceId || newLog.device_id === deviceId) {
+          setLogs(prev => [newLog, ...prev.slice(0, 99)])
         }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'monitoring_logs'
-        },
-        (payload) => {
-          console.log('Log de monitoring mis à jour:', payload);
-          setLogs(prev => prev.map(log => 
-            log.id === payload.new.id ? { ...log, ...payload.new } : log
-          ));
-        }
-      )
-      .subscribe((status) => {
-        console.log('Statut abonnement logs:', status);
-        setIsConnected(status === 'SUBSCRIBED');
-      });
+      })
+      .subscribe()
 
     const errorsChannel = supabase
       .channel('monitoring-errors-changes')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'monitoring_errors'
-        },
-        (payload) => {
-          console.log('Nouvelle erreur de monitoring:', payload);
-          setErrors(prev => [payload.new as MonitoringError, ...prev.slice(0, 49)]);
-        }
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'monitoring_errors'
-        },
-        (payload) => {
-          console.log('Erreur de monitoring mise à jour:', payload);
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'monitoring_errors'
+      }, (payload) => {
+        if (payload.eventType === 'INSERT') {
+          const newError = payload.new as MonitoringError
+          if (!deviceId || newError.device_id === deviceId) {
+            setErrors(prev => [newError, ...prev])
+          }
+        } else if (payload.eventType === 'UPDATE') {
+          const updatedError = payload.new as MonitoringError
           setErrors(prev => prev.map(error => 
-            error.id === payload.new.id ? { ...error, ...payload.new } : error
-          ));
+            error.id === updatedError.id ? updatedError : error
+          ))
         }
-      )
-      .subscribe();
+      })
+      .subscribe()
 
     return () => {
-      supabase.removeChannel(logsChannel);
-      supabase.removeChannel(errorsChannel);
-    };
-  }, []);
-
-  const addLog = async (log: Omit<MonitoringLog, 'id' | 'timestamp'>) => {
-    try {
-      // Clean the log object to ensure proper types
-      const cleanLog: MonitoringLog = {
-        device_id: log.device_id,
-        is_reachable: log.is_reachable,
-        response_time: log.response_time || undefined,
-        cpu_load: log.cpu_load || undefined,
-        memory_usage: log.memory_usage || undefined,
-        disk_usage: log.disk_usage || undefined,
-        uptime: log.uptime || undefined,
-        temperature: log.temperature || undefined,
-        traffic_in: log.traffic_in || undefined,
-        traffic_out: log.traffic_out || undefined,
-      };
-
-      const { error } = await supabase
-        .from('monitoring_logs')
-        .insert([cleanLog]);
-
-      if (error) {
-        console.error('Erreur lors de l\'ajout du log:', error);
-        throw error;
-      }
-    } catch (error) {
-      console.error('Erreur lors de l\'ajout du log de monitoring:', error);
-      throw error;
+      supabase.removeChannel(logsChannel)
+      supabase.removeChannel(errorsChannel)
     }
-  };
+  }, [deviceId])
 
-  const addError = async (error: Omit<MonitoringError, 'id' | 'timestamp'>) => {
+  const acknowledgeError = async (errorId: string) => {
     try {
-      const { error: insertError } = await supabase
-        .from('monitoring_errors')
-        .insert([error]);
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return false
 
-      if (insertError) {
-        console.error('Erreur lors de l\'ajout de l\'erreur:', insertError);
-        throw insertError;
-      }
-    } catch (err) {
-      console.error('Erreur lors de l\'ajout de l\'erreur de monitoring:', err);
-      throw err;
-    }
-  };
-
-  const acknowledgeError = async (errorId: string, userId: string) => {
-    try {
       const { error } = await supabase
         .from('monitoring_errors')
         .update({
           acknowledged: true,
-          acknowledged_by: userId,
+          acknowledged_by: user.id,
           acknowledged_at: new Date().toISOString()
         })
-        .eq('id', errorId);
+        .eq('id', errorId)
 
-      if (error) {
-        console.error('Erreur lors de l\'acquittement:', error);
-        throw error;
-      }
-    } catch (err) {
-      console.error('Erreur lors de l\'acquittement de l\'erreur:', err);
-      throw err;
+      return !error
+    } catch (error) {
+      console.error('Error acknowledging error:', error)
+      return false
     }
-  };
+  }
+
+  const logMonitoringData = async (deviceId: string, data: Partial<MonitoringLog>) => {
+    try {
+      const { error } = await supabase
+        .from('monitoring_logs')
+        .insert({
+          device_id: deviceId,
+          ...data
+        })
+
+      return !error
+    } catch (error) {
+      console.error('Error logging monitoring data:', error)
+      return false
+    }
+  }
+
+  const createAlert = async (deviceId: string, severity: 'low' | 'medium' | 'high', message: string) => {
+    try {
+      const { error } = await supabase
+        .from('monitoring_errors')
+        .insert({
+          device_id: deviceId,
+          severity,
+          message
+        })
+
+      return !error
+    } catch (error) {
+      console.error('Error creating alert:', error)
+      return false
+    }
+  }
 
   return {
     logs,
     errors,
-    isConnected,
-    addLog,
-    addError,
+    loading,
     acknowledgeError,
-  };
-};
+    logMonitoringData,
+    createAlert
+  }
+}
