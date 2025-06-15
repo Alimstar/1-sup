@@ -10,7 +10,8 @@ import NetworkMetrics from '@/components/NetworkMetrics';
 import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { QuickStatsCard } from '@/components/dashboard/QuickStatsCard';
 import { Button } from "@/components/ui/button";
-import { BarChart3, Users, BookOpen, FileText, Activity, Shield, Zap } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { BarChart3, Users, BookOpen, FileText, Activity, Shield, Zap, Brain } from "lucide-react";
 import LanguageSelector from '@/components/common/LanguageSelector';
 import { useLocalizationContext } from '@/contexts/LocalizationContext';
 
@@ -22,15 +23,30 @@ const Index = () => {
       <div className="space-y-6 animate-fade-in">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-              {t('dashboard')}
-            </h1>
+            <div className="flex items-center gap-3">
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                {t('dashboard')}
+              </h1>
+              <Badge variant="outline" className="border-blue-500 text-blue-700">
+                <Activity className="h-3 w-3 mr-1" />
+                NetVision Pro
+              </Badge>
+            </div>
             <p className="text-gray-600 dark:text-gray-400 mt-1">
               Surveillance et prédiction en temps réel de votre infrastructure réseau
             </p>
           </div>
           <div className="flex gap-3 items-center">
             <LanguageSelector />
+            <Link to="/expert">
+              <Button variant="outline" className="flex items-center gap-2 hover-scale bg-gradient-to-r from-purple-50 to-blue-50 border-purple-200">
+                <Brain className="h-4 w-4" />
+                Mode Expert
+                <Badge variant="secondary" className="ml-1 px-1 py-0 text-xs bg-purple-100 text-purple-700">
+                  IA
+                </Badge>
+              </Button>
+            </Link>
             <Link to="/documentation">
               <Button variant="outline" className="flex items-center gap-2 hover-scale">
                 <BookOpen className="h-4 w-4" />
