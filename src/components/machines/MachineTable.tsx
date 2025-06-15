@@ -77,7 +77,7 @@ export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }:
                     )}
                   </TableCell>
                   <TableCell>
-                    <div>{machine.ip?.toString()}</div>
+                    <div>{String(machine.ip)}</div>
                     {machine.mac_address && (
                       <div className="text-xs text-gray-500">{machine.mac_address}</div>
                     )}

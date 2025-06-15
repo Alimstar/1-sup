@@ -12,13 +12,13 @@ export interface Machine {
   type: 'server' | 'network' | 'endpoint' | 'security';
   location: string;
   supervised: boolean;
-  addedBy: string;
-  addedDate: Date;
+  added_by: string;
+  added_date: Date;
   // Champs optionnels ajoutés pour la compatibilité avec MachineForm
   description?: string;
-  macAddress?: string;
-  snmpCommunity?: string;
-  snmpVersion?: '1' | '2c' | '3';
+  mac_address?: string;
+  snmp_community?: string;
+  snmp_version?: '1' | '2c' | '3';
 }
 
 export interface User {

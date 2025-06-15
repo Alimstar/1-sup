@@ -66,12 +66,33 @@ const MachineManager = () => {
 
     let success;
     if (isAdding) {
-      // Ajouter une nouvelle machine
-      const { id, ...machineData } = formData;
+      // Ajouter une nouvelle machine - convertir les champs en snake_case pour Supabase
+      const machineData = {
+        name: formData.name,
+        ip: formData.ip,
+        type: formData.type,
+        location: formData.location,
+        supervised: formData.supervised,
+        description: formData.description,
+        mac_address: formData.macAddress,
+        snmp_community: formData.snmpCommunity,
+        snmp_version: formData.snmpVersion,
+      };
       success = await addMachine(machineData);
     } else if (editingId) {
-      // Mettre à jour une machine existante
-      success = await updateMachine(editingId, formData);
+      // Mettre à jour une machine existante - convertir les champs en snake_case pour Supabase
+      const machineData = {
+        name: formData.name,
+        ip: formData.ip,
+        type: formData.type,
+        location: formData.location,
+        supervised: formData.supervised,
+        description: formData.description,
+        mac_address: formData.macAddress,
+        snmp_community: formData.snmpCommunity,
+        snmp_version: formData.snmpVersion,
+      };
+      success = await updateMachine(editingId, machineData);
     }
 
     if (success) {
