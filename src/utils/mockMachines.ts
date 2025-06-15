@@ -1,17 +1,5 @@
-export interface Machine {
-  id: string;
-  name: string;
-  ip: string;
-  type: 'server' | 'network' | 'endpoint' | 'security';
-  location: string;
-  supervised: boolean;
-  addedBy: string;
-  addedDate: Date;
-  macAddress?: string;
-  snmpCommunity?: string;
-  snmpVersion?: '1' | '2c' | '3';
-  description?: string;
-}
+
+import { Machine } from '@/db/types';
 
 // Données mockées pour les machines
 export const mockMachines: Machine[] = [
@@ -22,8 +10,8 @@ export const mockMachines: Machine[] = [
     type: 'security',
     location: 'Réseau principal',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Point d\'accès réseau principal'
   },
   {
@@ -33,8 +21,8 @@ export const mockMachines: Machine[] = [
     type: 'server',
     location: 'Salle serveur',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Passerelle principale'
   },
   {
@@ -44,8 +32,8 @@ export const mockMachines: Machine[] = [
     type: 'endpoint',
     location: 'DMZ',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Pare-feu de la zone démilitarisée'
   },
   {
@@ -55,8 +43,8 @@ export const mockMachines: Machine[] = [
     type: 'server',
     location: 'Étage 2',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Point d\'accès étage 2'
   },
   {
@@ -66,8 +54,8 @@ export const mockMachines: Machine[] = [
     type: 'endpoint',
     location: 'Salle sécurité',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Pare-feu secondaire'
   },
   {
@@ -77,8 +65,8 @@ export const mockMachines: Machine[] = [
     type: 'network',
     location: 'Baie réseau',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Switch principal'
   },
   {
@@ -88,8 +76,8 @@ export const mockMachines: Machine[] = [
     type: 'security',
     location: 'Bureau sécurité',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Station de travail sécurité'
   },
   {
@@ -99,8 +87,8 @@ export const mockMachines: Machine[] = [
     type: 'server',
     location: 'Salle serveur',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Routeur principal'
   },
   {
@@ -110,8 +98,8 @@ export const mockMachines: Machine[] = [
     type: 'network',
     location: 'Étage 1',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Point d\'accès étage 1'
   },
   {
@@ -121,8 +109,8 @@ export const mockMachines: Machine[] = [
     type: 'security',
     location: 'DMZ',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Routeur DMZ'
   },
   {
@@ -132,8 +120,8 @@ export const mockMachines: Machine[] = [
     type: 'network',
     location: 'Salle serveur',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Serveur réseau'
   },
   {
@@ -143,8 +131,8 @@ export const mockMachines: Machine[] = [
     type: 'endpoint',
     location: 'DMZ',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Passerelle secondaire'
   },
   {
@@ -154,8 +142,8 @@ export const mockMachines: Machine[] = [
     type: 'network',
     location: 'Salle serveur',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Serveur applications'
   },
   {
@@ -165,8 +153,8 @@ export const mockMachines: Machine[] = [
     type: 'server',
     location: 'Étage 3',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Point d\'accès étage 3'
   },
   {
@@ -176,8 +164,8 @@ export const mockMachines: Machine[] = [
     type: 'endpoint',
     location: 'Salle serveur',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Serveur principal'
   },
   {
@@ -187,8 +175,8 @@ export const mockMachines: Machine[] = [
     type: 'security',
     location: 'Salle sécurité',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Pare-feu principal'
   },
   {
@@ -198,8 +186,8 @@ export const mockMachines: Machine[] = [
     type: 'network',
     location: 'Bureau admin',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Station de travail admin'
   },
   {
@@ -209,8 +197,8 @@ export const mockMachines: Machine[] = [
     type: 'security',
     location: 'Baie réseau',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Switch sécurisé'
   },
   {
@@ -220,8 +208,8 @@ export const mockMachines: Machine[] = [
     type: 'endpoint',
     location: 'Baie réseau',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Switch endpoints'
   },
   {
@@ -231,8 +219,8 @@ export const mockMachines: Machine[] = [
     type: 'network',
     location: 'Étage 4',
     supervised: true,
-    addedBy: 'admin1',
-    addedDate: new Date(),
+    added_by: 'admin1',
+    added_date: new Date(),
     description: 'Point d\'accès étage 4'
   }
 ];

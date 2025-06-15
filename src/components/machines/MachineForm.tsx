@@ -9,6 +9,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Database } from '@/integrations/supabase/types';
 
 type Machine = Database['public']['Tables']['machines']['Row']
+type MachineType = Database['public']['Enums']['machine_type']
+type SnmpVersion = Database['public']['Enums']['snmp_version']
 
 interface MachineFormProps {
   onSubmit: (machine: any) => void;
@@ -20,13 +22,13 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
   const [formData, setFormData] = useState({
     name: '',
     ip: '',
-    type: 'server' as const,
+    type: 'server' as MachineType,
     location: '',
     supervised: false,
     description: '',
     macAddress: '',
     snmpCommunity: '',
-    snmpVersion: '2c' as const,
+    snmpVersion: '2c' as SnmpVersion,
   });
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
 
           <div className="space-y-2">
             <Label htmlFor="type">Type d'équipement</Label>
-            <Select value={formData.type} onValueChange={(value) => handleInputChange('type', value)}>
+            <Select value={formData.type} onValueChange={(value: MachineType) => handleInputChange('type', value)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -144,7 +146,7 @@ export const MachineForm = ({ onSubmit, onCancel, editingMachine }: MachineFormP
 
           <div className="space-y-2">
             <Label htmlFor="snmpVersion">Version SNMP</Label>
-            <Select value={formData.snmpVersion} onValueChange={(value) => handleInputChange('snmpVersion', value)}>
+            <Select value={formData.snmpVersion} onValueChange={(value: SnmpVersion) => handleInputChange('snmpVersion', value)}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
