@@ -4,8 +4,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Server, Edit, Trash2, Wifi, Laptop, Shield, Eye, EyeOff, Info } from "lucide-react";
 import { cn } from '@/lib/utils';
-import { Machine } from '@/utils/mockMachines';
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import { Database } from '@/integrations/supabase/types';
+
+type Machine = Database['public']['Tables']['machines']['Row'];
 
 interface MachineTableProps {
   machines: Machine[];
@@ -76,8 +78,8 @@ export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }:
                   </TableCell>
                   <TableCell>
                     <div>{machine.ip}</div>
-                    {machine.macAddress && (
-                      <div className="text-xs text-gray-500">{machine.macAddress}</div>
+                    {machine.mac_address && (
+                      <div className="text-xs text-gray-500">{machine.mac_address}</div>
                     )}
                   </TableCell>
                   <TableCell>
@@ -98,9 +100,9 @@ export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }:
                       {machine.supervised ? "Activée" : "Désactivée"}
                     </span>
                     
-                    {machine.supervised && machine.snmpVersion && (
+                    {machine.supervised && machine.snmp_version && (
                       <div className="text-xs text-gray-500 mt-1">
-                        SNMP v{machine.snmpVersion}
+                        SNMP v{machine.snmp_version}
                       </div>
                     )}
                   </TableCell>
@@ -129,7 +131,7 @@ export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }:
                     )}
                   </TableCell>
                   <TableCell>
-                    {machine.addedDate.toLocaleDateString()}
+                    {machine.added_date ? new Date(machine.added_date).toLocaleDateString() : '-'}
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
@@ -173,7 +175,7 @@ export const MachineTable = ({ machines, onEdit, onDelete, monitoringStatuses }:
             {machines.length === 0 && (
               <TableRow>
                 <TableCell colSpan={8} className="text-center py-6 text-muted-foreground">
-                  Aucun équipement trouvé. {machines.length === 0 ? "Cliquez sur \"Ajouter un équipement\" pour commencer." : "Essayez d'ajuster vos filtres."}
+                  Aucun équipement trouvé. Cliquez sur "Ajouter une Machine" pour commencer.
                 </TableCell>
               </TableRow>
             )}

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from "@/components/ui/button";
@@ -6,8 +7,7 @@ import { Plus } from "lucide-react";
 import { MachineForm } from './machines/MachineForm';
 import { MachineTable } from './machines/MachineTable';
 import { MachineFilters } from './machines/MachineFilters';
-import { useMachines } from '@/hooks/useMachines';
-import { Machine } from '@/db/types';
+import { useSupabaseMachines } from '@/hooks/useSupabaseMachines';
 
 const MachineManager = () => {
   const [isAdding, setIsAdding] = useState(false);
@@ -16,6 +16,7 @@ const MachineManager = () => {
   const { 
     machines, 
     allMachines,
+    loading,
     addMachine, 
     updateMachine, 
     deleteMachine,
@@ -23,7 +24,7 @@ const MachineManager = () => {
     setSearchTerm,
     filterType,
     setFilterType
-  } = useMachines();
+  } = useSupabaseMachines();
   const { toast } = useToast();
 
   const handleAddMachine = () => {
@@ -31,28 +32,14 @@ const MachineManager = () => {
     setEditingId(null);
   };
 
-  const handleEditMachine = (machine: Machine) => {
+  const handleEditMachine = (machine: any) => {
     setEditingId(machine.id);
     setIsAdding(false);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (machineToDelete) {
-      const success = deleteMachine(machineToDelete);
-      
-      if (success) {
-        toast({
-          title: "Machine Deleted",
-          description: "The machine has been permanently deleted from the system",
-        });
-      } else {
-        toast({
-          title: "Deletion Failed",
-          description: "There was an error deleting the machine",
-          variant: "destructive"
-        });
-      }
-      
+      const success = await deleteMachine(machineToDelete);
       setMachineToDelete(null);
     }
   };
@@ -62,13 +49,13 @@ const MachineManager = () => {
     setEditingId(null);
   };
 
-  const handleSubmit = (formData: Omit<Machine, 'id' | 'addedDate' | 'addedBy'> & { id?: string }) => {
-    // Vérifier s'il y a un IP en double
+  const handleSubmit = async (formData: any) => {
+    // Check for duplicate IP
     const existingMachine = allMachines.find(m => m.ip === formData.ip && m.id !== formData.id);
     if (existingMachine) {
       toast({
-        title: "Duplicate IP",
-        description: "This IP address is already assigned to another machine",
+        title: "Adresse IP dupliquée",
+        description: "Cette adresse IP est déjà assignée à une autre machine",
         variant: "destructive"
       });
       return;
@@ -76,64 +63,32 @@ const MachineManager = () => {
 
     let success;
     if (isAdding) {
-      // Ajouter une nouvelle machine
-      const { id, ...machineData } = formData;
-      success = addMachine(machineData);
-      
-      if (success) {
-        toast({
-          title: "Machine Added",
-          description: "The new machine has been successfully added to the system",
-        });
-      } else {
-        toast({
-          title: "Addition Failed",
-          description: "There was an error adding the machine",
-          variant: "destructive"
-        });
-        return;
-      }
+      success = await addMachine(formData);
     } else if (editingId) {
-      // Mettre à jour une machine existante
-      const machineToUpdate = allMachines.find(m => m.id === editingId);
-      if (machineToUpdate) {
-        success = updateMachine({
-          ...machineToUpdate,
-          ...formData,
-          id: editingId
-        });
-        
-        if (success) {
-          toast({
-            title: "Machine Updated",
-            description: "The machine information has been updated",
-          });
-        } else {
-          toast({
-            title: "Update Failed",
-            description: "There was an error updating the machine",
-            variant: "destructive"
-          });
-          return;
-        }
-      }
+      success = await updateMachine(editingId, formData);
     }
 
-    setIsAdding(false);
-    setEditingId(null);
+    if (success) {
+      setIsAdding(false);
+      setEditingId(null);
+    }
   };
+
+  if (loading) {
+    return <div className="p-4">Chargement des machines...</div>;
+  }
 
   return (
     <div className="space-y-6">
       <div className="rounded-md border">
         <div className="bg-muted/50 p-4 border-b flex justify-between items-center">
           <div>
-            <h3 className="text-lg font-medium">Monitored Machines</h3>
-            <p className="text-sm text-muted-foreground">Manage network machines</p>
+            <h3 className="text-lg font-medium">Machines Supervisées</h3>
+            <p className="text-sm text-muted-foreground">Gérer les équipements réseau</p>
           </div>
           <Button onClick={handleAddMachine} className="flex items-center gap-2">
             <Plus className="h-4 w-4" />
-            Add Machine
+            Ajouter une Machine
           </Button>
         </div>
         
@@ -164,15 +119,15 @@ const MachineManager = () => {
       <AlertDialog open={!!machineToDelete} onOpenChange={(open) => !open && setMachineToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirm machine deletion</AlertDialogTitle>
+            <AlertDialogTitle>Confirmer la suppression</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the machine from the system.
+              Cette action ne peut pas être annulée. Cela supprimera définitivement la machine du système.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteConfirm} className="bg-red-600 hover:bg-red-700">
-              Delete
+              Supprimer
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
