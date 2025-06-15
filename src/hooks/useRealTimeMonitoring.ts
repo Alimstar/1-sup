@@ -119,24 +119,12 @@ export const useRealTimeMonitoring = (deviceId?: string) => {
 
   const logMonitoringData = async (deviceId: string, data: Partial<MonitoringLog>) => {
     try {
-      // S'assurer que is_reachable est défini et convertir les valeurs null en undefined
-      const cleanData = {
-        device_id: deviceId,
-        is_reachable: data.is_reachable ?? false, // Valeur par défaut si undefined
-        cpu_load: data.cpu_load ?? undefined,
-        memory_usage: data.memory_usage ?? undefined,
-        disk_usage: data.disk_usage ?? undefined,
-        response_time: data.response_time ?? undefined,
-        temperature: data.temperature ?? undefined,
-        traffic_in: data.traffic_in ?? undefined,
-        traffic_out: data.traffic_out ?? undefined,
-        uptime: data.uptime ?? undefined,
-        timestamp: data.timestamp ?? undefined
-      }
-
       const { error } = await supabase
         .from('monitoring_logs')
-        .insert(cleanData)
+        .insert({
+          device_id: deviceId,
+          ...data
+        })
 
       return !error
     } catch (error) {

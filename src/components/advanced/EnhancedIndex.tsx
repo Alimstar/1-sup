@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
@@ -13,13 +12,12 @@ import PredictionModule from '@/components/PredictionModule';
 import NetworkMetrics from '@/components/NetworkMetrics';
 import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { QuickStatsCard } from '@/components/dashboard/QuickStatsCard';
-import { ExpertDashboard } from '@/components/expert/ExpertDashboard';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   BarChart3, Users, BookOpen, FileText, Activity, Shield, Zap, 
-  Brain, Network, Settings, Bell, Eye, Star 
+  Brain, Network, Settings, Bell, Eye 
 } from "lucide-react";
 import LanguageSelector from '@/components/common/LanguageSelector';
 import { useLocalizationContext } from '@/contexts/LocalizationContext';
@@ -84,10 +82,6 @@ const EnhancedIndex = () => {
               <Badge variant="outline" className="border-green-500 text-green-700">
                 <Activity className="h-3 w-3 mr-1" />
                 Système Actif
-              </Badge>
-              <Badge variant="outline" className="border-purple-500 text-purple-700">
-                <Star className="h-3 w-3 mr-1" />
-                IA Avancée
               </Badge>
             </div>
             <p className="text-gray-600 dark:text-gray-400 mt-1">
@@ -168,14 +162,10 @@ const EnhancedIndex = () => {
 
         {/* Navigation par onglets */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Vue d'ensemble
-            </TabsTrigger>
-            <TabsTrigger value="expert" className="flex items-center gap-2">
-              <Star className="h-4 w-4" />
-              Expert IA
             </TabsTrigger>
             <TabsTrigger value="topology" className="flex items-center gap-2">
               <Network className="h-4 w-4" />
@@ -201,10 +191,6 @@ const EnhancedIndex = () => {
 
           <TabsContent value="overview" className="space-y-6">
             <DashboardGrid widgets={dashboardWidgets} editable={true} />
-          </TabsContent>
-
-          <TabsContent value="expert" className="space-y-6">
-            <ExpertDashboard />
           </TabsContent>
 
           <TabsContent value="topology" className="space-y-6">

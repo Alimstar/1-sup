@@ -2,7 +2,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
-import UserManager from '@/components/UserManager';
+import UserList from '@/components/UserList';
+import AddUserForm from '@/components/AddUserForm';
 import MachineManager from '@/components/MachineManager';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,8 @@ const UserManagement = () => {
           </TabsList>
           
           <TabsContent value="users" className="space-y-6">
-            <UserManager />
+            <AddUserForm />
+            <UserList />
           </TabsContent>
           
           <TabsContent value="machines" className="space-y-6">
