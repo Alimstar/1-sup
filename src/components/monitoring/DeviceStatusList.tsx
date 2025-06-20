@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MonitoredDeviceStatus } from '@/hooks/useNetworkMonitoring';
-import { Machine } from '@/db/types';
+import { Machine } from '@/utils/mockMachines';
 import { ChevronRight, Wifi, WifiOff, AlertTriangle } from "lucide-react";
 
 interface DeviceStatusListProps {
@@ -60,7 +60,7 @@ export const DeviceStatusList: React.FC<DeviceStatusListProps> = ({
                 <TableCell>
                   <Badge variant="outline">{machine.type}</Badge>
                 </TableCell>
-                <TableCell>{String(machine.ip)}</TableCell>
+                <TableCell>{machine.ip}</TableCell>
                 <TableCell>
                   {device.lastResponseTime ? `${device.lastResponseTime} ms` : '-'}
                 </TableCell>

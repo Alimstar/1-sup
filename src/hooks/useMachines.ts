@@ -27,7 +27,7 @@ export const useMachines = () => {
     if (searchTerm) {
       result = result.filter(machine => 
         machine.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-        String(machine.ip).includes(searchTerm) ||
+        machine.ip.includes(searchTerm) ||
         machine.location.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
@@ -39,11 +39,11 @@ export const useMachines = () => {
     setFilteredMachines(result);
   }, [machines, searchTerm, filterType]);
 
-  const addMachine = (machineData: Omit<Machine, 'id' | 'added_date'>) => {
+  const addMachine = (machineData: Omit<Machine, 'id' | 'addedDate' | 'addedBy'>) => {
     try {
       const newMachine = db.addMachine({
         ...machineData,
-        added_by: 'admin1' // Simuler l'utilisateur actuel
+        addedBy: 'admin1' // Simuler l'utilisateur actuel
       });
       setMachines(db.getMachines());
       return true;

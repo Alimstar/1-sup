@@ -1,3 +1,4 @@
+
 import { DbSchema, Machine, User } from './types';
 import { mockMachines } from '@/utils/mockMachines';
 import { mockUsers } from '@/utils/mockUsers';
@@ -13,7 +14,7 @@ const initializeDB = (): DbSchema => {
       return {
         machines: parsedDB.machines.map((machine: any) => ({
           ...machine,
-          added_date: new Date(machine.added_date)
+          addedDate: new Date(machine.addedDate)
         })),
         users: parsedDB.users.map((user: any) => ({
           ...user,
@@ -64,11 +65,11 @@ class LocalStorageDB {
     return this.data.machines.find(machine => machine.id === id);
   }
 
-  public addMachine(machine: Omit<Machine, 'id' | 'added_date'>): Machine {
+  public addMachine(machine: Omit<Machine, 'id' | 'addedDate'>): Machine {
     const newMachine: Machine = {
       ...machine,
       id: `machine${Date.now()}`,
-      added_date: new Date()
+      addedDate: new Date()
     };
     this.data.machines.push(newMachine);
     this.saveChanges();
