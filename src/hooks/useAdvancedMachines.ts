@@ -13,7 +13,7 @@ export const useAdvancedMachines = (filters?: {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Query avec cache intelligent - correction pour React Query v5
+  // Query avec cache intelligent
   const {
     data: machines = [],
     isLoading,
@@ -23,15 +23,15 @@ export const useAdvancedMachines = (filters?: {
     queryKey: ['machines', filters],
     queryFn: () => supabaseService.getMachines(),
     staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // Remplace cacheTime dans v5
+    cacheTime: 10 * 60 * 1000, // 10 minutes
     refetchOnWindowFocus: false,
     retry: 3,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 
-  // Filtrage optimisé avec useMemo - correction du typage
+  // Filtrage optimisé avec useMemo
   const filteredMachines = useMemo(() => {
-    if (!Array.isArray(machines) || machines.length === 0) return [];
+    if (!machines.length) return [];
     
     return machines.filter(machine => {
       if (filters?.type && filters.type !== 'all' && machine.type !== filters.type) {
@@ -55,18 +55,17 @@ export const useAdvancedMachines = (filters?: {
     });
   }, [machines, filters]);
 
-  // Statistiques calculées - correction du typage
+  // Statistiques calculées
   const statistics = useMemo(() => {
-    const machineArray = Array.isArray(machines) ? machines : [];
     return {
-      total: machineArray.length,
-      supervised: machineArray.filter(m => m.supervised).length,
-      byType: machineArray.reduce((acc, machine) => {
+      total: machines.length,
+      supervised: machines.filter(m => m.supervised).length,
+      byType: machines.reduce((acc, machine) => {
         acc[machine.type] = (acc[machine.type] || 0) + 1;
         return acc;
       }, {} as Record<string, number>),
-      online: Math.floor(machineArray.length * 0.85), // Simulation
-      offline: Math.floor(machineArray.length * 0.15)
+      online: Math.floor(machines.length * 0.85), // Simulation
+      offline: Math.floor(machines.length * 0.15)
     };
   }, [machines]);
 
