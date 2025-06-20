@@ -13,7 +13,7 @@ export const useAdvancedMachines = (filters?: {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  // Query avec cache intelligent
+  // Query avec cache intelligent - correction pour React Query v5
   const {
     data: machines = [],
     isLoading,
@@ -23,15 +23,15 @@ export const useAdvancedMachines = (filters?: {
     queryKey: ['machines', filters],
     queryFn: () => supabaseService.getMachines(),
     staleTime: 5 * 60 * 1000, // 5 minutes
-    cacheTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 10 * 60 * 1000, // Remplace cacheTime dans v5
     refetchOnWindowFocus: false,
     retry: 3,
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 
-  // Filtrage optimisé avec useMemo
+  // Filtrage optimisé avec useMemo - correction du typage
   const filteredMachines = useMemo(() => {
-    if (!machines.length) return [];
+    if (!Array.isArray(machines) || machines.length === 0) return [];
     
     return machines.filter(machine => {
       if (filters?.type && filters.type !== 'all' && machine.type !== filters.type) {
@@ -55,17 +55,18 @@ export const useAdvancedMachines = (filters?: {
     });
   }, [machines, filters]);
 
-  // Statistiques calculées
+  // Statistiques calculées - correction du typage
   const statistics = useMemo(() => {
+    const machineArray = Array.isArray(machines) ? machines : [];
     return {
-      total: machines.length,
-      supervised: machines.filter(m => m.supervised).length,
-      byType: machines.reduce((acc, machine) => {
+      total: machineArray.length,
+      supervised: machineArray.filter(m => m.supervised).length,
+      byType: machineArray.reduce((acc, machine) => {
         acc[machine.type] = (acc[machine.type] || 0) + 1;
         return acc;
       }, {} as Record<string, number>),
-      online: Math.floor(machines.length * 0.85), // Simulation
-      offline: Math.floor(machines.length * 0.15)
+      online: Math.floor(machineArray.length * 0.85), // Simulation
+      offline: Math.floor(machineArray.length * 0.15)
     };
   }, [machines]);
 
