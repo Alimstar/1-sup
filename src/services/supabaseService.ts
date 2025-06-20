@@ -16,6 +16,7 @@ export const supabaseService = {
 
     return data?.map(machine => ({
       ...machine,
+      ip: String(machine.ip), // Convert inet type to string
       addedDate: new Date(machine.added_date || ''),
       addedBy: machine.added_by
     })) || [];
@@ -46,6 +47,7 @@ export const supabaseService = {
 
     return {
       ...data,
+      ip: String(data.ip), // Convert inet type to string
       addedDate: new Date(data.added_date || ''),
       addedBy: data.added_by
     };
@@ -76,6 +78,7 @@ export const supabaseService = {
 
     return {
       ...data,
+      ip: String(data.ip), // Convert inet type to string
       addedDate: new Date(data.added_date || ''),
       addedBy: data.added_by
     };
