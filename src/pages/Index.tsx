@@ -1,11 +1,7 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import NetworkStatus from '@/components/NetworkStatus';
-import PerformanceChart from '@/components/PerformanceChart';
-import DeviceList from '@/components/DeviceList';
-import PredictionModule from '@/components/PredictionModule';
 import NetworkMetrics from '@/components/NetworkMetrics';
 import { MonitoringDashboard } from '@/components/monitoring/MonitoringDashboard';
 import { QuickStatsCard } from '@/components/dashboard/QuickStatsCard';
@@ -14,6 +10,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { BarChart3, Users, BookOpen, FileText, Activity, Shield, Zap, TrendingUp, Settings } from "lucide-react";
 import LanguageSelector from '@/components/common/LanguageSelector';
 import { useLocalizationContext } from '@/contexts/LocalizationContext';
+import { LiveMetricsPanel } from '@/components/monitoring/LiveMetricsPanel';
+import PerformanceChart from '@/components/PerformanceChart';
+import DeviceList from '@/components/DeviceList';
+import PredictionModule from '@/components/PredictionModule';
 
 const Index = () => {
   const { t } = useLocalizationContext();
@@ -95,29 +95,15 @@ const Index = () => {
           </div>
         </div>
         
-        {/* Surveillance en temps réel */}
-        <Card className="shadow-lg border-0 bg-gradient-to-br from-gray-50 to-white dark:from-gray-900 dark:to-gray-800">
-          <CardHeader className="pb-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-xl font-semibold flex items-center gap-2">
-                  <Activity className="h-5 w-5 text-blue-600" />
-                  Surveillance Temps Réel
-                </CardTitle>
-                <CardDescription className="mt-1">
-                  Monitoring intelligent de votre infrastructure
-                </CardDescription>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                <span className="text-sm font-medium text-green-600">Actif</span>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <MonitoringDashboard />
-          </CardContent>
-        </Card>
+        {/* Surveillance en temps réel - Version améliorée */}
+        <div className="grid grid-cols-1 gap-8">
+          <MonitoringDashboard />
+        </div>
+        
+        {/* Métriques en temps réel */}
+        <div className="animate-fade-in-up" style={{ animationDelay: '200ms' }}>
+          <LiveMetricsPanel />
+        </div>
         
         {/* Graphique de performance */}
         <Card className="shadow-lg">
